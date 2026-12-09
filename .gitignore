@@ -61,3 +61,6 @@ desktop.ini
 
 # --- Local Claude Code settings (machine-specific) ---
 .claude/settings.local.json
+
+# --- Downloaded dev tools (pluginval etc.), fetched not committed ---
+tools/

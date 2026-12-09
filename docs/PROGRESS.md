@@ -6,12 +6,10 @@ and this file is stale.
 
 ## Next action
 
-**Phase 0: mic-routing spike** (architecture doc §8, §9.4). Build a throwaway
-JUCE 8 / CMake VST3 instrument with an optional sidechain audio input bus that
-passes straight through to the main output. Then test by hand whether each
-target host lets a user route a mic or track into it. The plan is waiting on
-user approval and on answers to its open questions before anything is
-installed or written.
+**Phase 0: mic-routing spike** (architecture doc §8, §9.4). The plan is
+approved: `docs/superpowers/plans/2026-12-09-phase0-mic-routing-spike.md`.
+Task 1 (toolchain) is done. Next is Task 2: build the throwaway spike plugin
+in `spikes/phase0-sidechain/`.
 
 ## Component status
 
@@ -43,7 +41,17 @@ installed or written.
 
 ## Implementation decisions
 
-None yet. Number them here as they're made, each with its reasoning.
+Number them here as they're made, each with its reasoning.
+
+1. **Phase 0 host matrix is FL Studio 21 on Windows only** (user decision,
+   2026-12-09). It's the only DAW installed. Logic is out of scope for now.
+   The user wants FL Studio (and similar hosts) on macOS to work eventually,
+   so the spike stays in `spikes/` and gets rerun on a Mac later. Until then,
+   macOS is an open item (see Open items 2).
+2. **Spike pins JUCE 8.0.15 through CMake `FetchContent`.** It was the newest
+   8.x tag on 2026-12-09. FetchContent keeps the throwaway spike self-contained.
+   How the real Phase 1 project pulls in JUCE (submodule, to match Surge, or
+   FetchContent) is decided separately when Phase 1 starts.
 
 ## Open items
 
@@ -54,6 +62,10 @@ None yet. Number them here as they're made, each with its reasoning.
    §9.3 wins because it is the later, explicitly resolved decision. The user
    still has to confirm this, and then §1 and §6 need fixing. It doesn't block
    anything until Phase 4.
+2. **macOS hosts untested.** Phase 0 can only test FL Studio on Windows.
+   Before HumSynth's mic-input tier counts as settled for macOS, the spike
+   needs a Mac build (VST3, plus AU if Logic comes back into scope) and a
+   rerun of `docs/phase0-host-test-protocol.md` in FL Studio for Mac.
 
 ## Environment gotchas
 
@@ -64,6 +76,13 @@ Record these the moment they come up.
    repo stores LF and the working copy gets CRLF. That's harmless for now.
    If line-ending churn starts showing up in diffs, add a `.gitattributes`
    rather than changing the global git config.
+2. **Two Visual Studio 2022 installs, only one has C++.** VS Community 17.14
+   is installed but `vswhere` reports the MSVC toolset (14.44) only in
+   "VS 2022 Build Tools" (`C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools`).
+   `cl.exe` is not on PATH in a normal shell. Use the
+   `"Visual Studio 17 2022"` CMake generator, which locates MSVC itself, and
+   pin `-DCMAKE_GENERATOR_INSTANCE` to the Build Tools path if CMake picks
+   the Community instance. Ninja only works from a Developer shell.
 
 ## Session log
 
@@ -71,4 +90,6 @@ Record these the moment they come up.
 - Ran the session-start routine on a brand-new repo with no commits.
 - Created this file and a `.gitignore` for JUCE/CMake that also ignores
   `*.gguf` weights and build directories, then made the initial commit.
-- Drafted the Phase 0 plan for user approval. No code yet.
+- Drafted the Phase 0 plan. The user approved it, and their answers are
+  recorded in the plan.
+- Phase 0 Task 1: toolchain check. Everything needed was already installed.
