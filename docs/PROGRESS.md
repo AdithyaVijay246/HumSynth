@@ -115,3 +115,8 @@ Record these the moment they come up.
 - Phase 0 Task 3: wrote the FL Studio 21 host test protocol.
 - The user briefly chose Tier 2 without testing, then reversed it the same
   day (commit 952c8a6, reverted). Phase 0 is back to Tier 1 testing in FL.
+- FL Studio 21, Spike A, check C2: the wrapper's Processing > Connections
+  showed only an Output option and no input. Hypothesis: FL only lists input
+  buses that are active when the plugin loads, and A's sidechain is declared
+  off by default. Added Spike C (A's layout, sidechain on at load), which
+  passes pluginval at strictness 5. Waiting on the user to test C.

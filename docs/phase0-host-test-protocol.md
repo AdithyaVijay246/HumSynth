@@ -119,7 +119,7 @@ lists them only as Generators. That alternative is still useful to know about.
 | Host | Version | Variant | Check | Result | Clicks / steps | Notes |
 |---|---|---|---|---|---|---|
 | FL Studio | 21.x | A | C1 | | | |
-| FL Studio | 21.x | A | C2 | | | |
+| FL Studio | 21.x | A | C2 | Fail | | Connections showed only an Output option, no input. Retest with Spike C (sidechain on at load). |
 | FL Studio | 21.x | A | C3 | | | |
 | FL Studio | 21.x | A | C4 | | | |
 | FL Studio | 21.x | A | C5 | | | |

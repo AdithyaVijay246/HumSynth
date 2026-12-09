@@ -19,6 +19,7 @@ class SpikeProcessor final : public juce::AudioProcessor
 public:
     static constexpr int variant = HS_SPIKE_VARIANT;
     static constexpr int sidechainBusIndex = (variant == 1 ? 0 : 1);
+    static constexpr bool sidechainOnByDefault = (HS_SPIKE_SC_DEFAULT_ON != 0);
 
     SpikeProcessor();
 

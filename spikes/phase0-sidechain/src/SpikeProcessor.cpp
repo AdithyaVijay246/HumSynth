@@ -21,7 +21,7 @@ juce::AudioProcessor::BusesProperties SpikeProcessor::makeBuses()
         buses = buses.withInput ("Main In", Set::stereo(), false);
 
     return buses.withOutput ("Output", Set::stereo(), true)
-                .withInput ("Sidechain", Set::stereo(), false);
+                .withInput ("Sidechain", Set::stereo(), sidechainOnByDefault);
 }
 
 SpikeProcessor::SpikeProcessor() : AudioProcessor (makeBuses()) {}

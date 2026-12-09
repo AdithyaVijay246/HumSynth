@@ -19,7 +19,8 @@ set(SPIKE_SOURCES
     src/SpikeEditor.cpp)
 
 # variant: 1 = sidechain is the only input bus, 2 = disabled main input + sidechain as bus 1
-function(add_spike_variant target product_name plugin_code variant)
+# sc_default_on: 1 = sidechain bus active when the plugin loads, 0 = host must enable it
+function(add_spike_variant target product_name plugin_code variant sc_default_on)
     juce_add_plugin(${target}
         COMPANY_NAME "HumSynth"
         PRODUCT_NAME "${product_name}"
@@ -35,6 +36,7 @@ function(add_spike_variant target product_name plugin_code variant)
 
     target_compile_definitions(${target} PUBLIC
         HS_SPIKE_VARIANT=${variant}
+        HS_SPIKE_SC_DEFAULT_ON=${sc_default_on}
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0)
@@ -47,5 +49,9 @@ function(add_spike_variant target product_name plugin_code variant)
             juce::juce_recommended_warning_flags)
 endfunction()
 
-add_spike_variant(HumSynthSpikeA "HumSynth Spike A" Hsa0 1)
-add_spike_variant(HumSynthSpikeB "HumSynth Spike B" Hsb0 2)
+add_spike_variant(HumSynthSpikeA "HumSynth Spike A" Hsa0 1 0)
+add_spike_variant(HumSynthSpikeB "HumSynth Spike B" Hsb0 2 0)
+# C: same as A, but the sidechain is active on load. FL Studio 21 showed no
+# input for A in the wrapper's Connections panel; C tests whether FL only lists
+# buses that are already active.
+add_spike_variant(HumSynthSpikeC "HumSynth Spike C" Hsc0 1 1)
