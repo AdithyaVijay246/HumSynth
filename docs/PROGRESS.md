@@ -136,3 +136,18 @@ Record these the moment they come up.
   `kMain` inputs, and C's input is `kAux` (decision 3 hook). Added Spike D
   (single input, on at load, left as `kMain`), which passes pluginval at
   strictness 5.
+- FL Studio 21, Patcher hosting Spike D: still yellow, "ENABLED, 2 ch". The
+  bus-type hypothesis was wrong. Patcher's link from From FL Studio was
+  animating, so FL is sending audio. JUCE 8.0.15 source
+  (`juce_VST3Common.h`, `ClientBufferMapperData::setUpInputChannels`) copies
+  host input only when the bus is client-active **and** host-active.
+  `hostActive` starts false and is set only by the host calling
+  `IComponent::activateBus`. Otherwise JUCE hands the processor zeros. So the
+  spike's "ENABLED" readout only shows the client side. New hypothesis: FL
+  never calls `activateBus` on an instrument's audio input. Added diagnostics
+  to test it. A throwaway patch to the fetched JUCE wrapper
+  (`spikes/phase0-sidechain/patches/`, applied through FetchContent
+  `PATCH_COMMAND`) records the host's `activateBus(input)` calls and the raw
+  host input peak, and the spike window shows both. The patch script is
+  checked as idempotent on the patched tree. A fresh-clone apply wasn't
+  re-run.

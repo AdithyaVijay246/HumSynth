@@ -1,6 +1,15 @@
 // THROWAWAY SPIKE (Phase 0). TDD-exempt per AGENT_RULES.md §4. Not product code.
 #include "SpikeEditor.h"
 
+namespace juce::hsDiag
+{
+    extern std::atomic<int> inputActivateCalls;
+    extern std::atomic<int> lastInputActivateState;
+    extern std::atomic<int> hostNumInputs;
+    extern std::atomic<int> hostInput0Channels;
+    extern std::atomic<float> hostRawInputPeak;
+}
+
 namespace
 {
     juce::String toDb (float gain)
@@ -17,7 +26,7 @@ namespace
 
 SpikeEditor::SpikeEditor (SpikeProcessor& p) : AudioProcessorEditor (p), processor (p)
 {
-    setSize (460, 200);
+    setSize (520, 300);
     startTimerHz (30);
 }
 
@@ -31,6 +40,7 @@ void SpikeEditor::timerCallback()
     // Simple peak hold with decay so short blips stay readable.
     sidechainPeakHold = juce::jmax (processor.getSidechainPeak(), sidechainPeakHold * 0.9f);
     mainInPeakHold = juce::jmax (processor.getMainInPeak(), mainInPeakHold * 0.9f);
+    hostRawPeakHold = juce::jmax (juce::hsDiag::hostRawInputPeak.load (std::memory_order_relaxed), hostRawPeakHold * 0.9f);
     repaint();
 }
 
@@ -55,6 +65,15 @@ void SpikeEditor::paint (juce::Graphics& g)
 
     lines.add ("MIDI events seen: " + juce::String (processor.getMidiEventsSeen())
                + "   blocks: " + juce::String (processor.getBlocksProcessed()));
+
+    // Host-side view, captured by the patched wrapper before JUCE's bus mapping.
+    namespace d = juce::hsDiag;
+    const auto lastState = d::lastInputActivateState.load (std::memory_order_relaxed);
+    lines.add ("HOST activateBus(input) calls: " + juce::String (d::inputActivateCalls.load (std::memory_order_relaxed))
+               + ", last: " + (lastState < 0 ? juce::String ("never called") : lastState == 1 ? juce::String ("ON") : juce::String ("OFF")));
+    lines.add ("HOST inputs given: " + juce::String (d::hostNumInputs.load (std::memory_order_relaxed))
+               + " bus(es), bus 0 has " + juce::String (d::hostInput0Channels.load (std::memory_order_relaxed)) + " ch");
+    lines.add ("HOST raw input peak: " + toDb (hostRawPeakHold));
 
     auto area = getLocalBounds().reduced (12);
     for (const auto& line : lines)

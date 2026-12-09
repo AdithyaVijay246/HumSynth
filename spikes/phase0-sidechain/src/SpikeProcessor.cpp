@@ -2,6 +2,16 @@
 #include "SpikeProcessor.h"
 #include "SpikeEditor.h"
 
+// Diagnostics written by the patched JUCE VST3 wrapper (patches/juce-vst3-input-diagnostics.patch).
+namespace juce::hsDiag
+{
+    std::atomic<int> inputActivateCalls { 0 };
+    std::atomic<int> lastInputActivateState { -1 };
+    std::atomic<int> hostNumInputs { -2 };
+    std::atomic<int> hostInput0Channels { -2 };
+    std::atomic<float> hostRawInputPeak { 0.0f };
+}
+
 namespace
 {
     using Set = juce::AudioChannelSet;

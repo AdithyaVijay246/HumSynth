@@ -1,0 +1,59 @@
+diff --git a/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp b/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp
+index 40d8a7473..7bd3db69b 100644
+--- a/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp
++++ b/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp
+@@ -119,6 +119,16 @@ JUCE_BEGIN_NO_SANITIZE ("vptr")
+ namespace juce
+ {
+ 
++// HUMSYNTH PHASE 0 SPIKE DIAGNOSTICS (throwaway patch; defined in SpikeProcessor.cpp)
++namespace hsDiag
++{
++    extern std::atomic<int> inputActivateCalls;
++    extern std::atomic<int> lastInputActivateState;
++    extern std::atomic<int> hostNumInputs;
++    extern std::atomic<int> hostInput0Channels;
++    extern std::atomic<float> hostRawInputPeak;
++}
++
+ using namespace Steinberg;
+ 
+ //==============================================================================
+@@ -3231,6 +3241,12 @@ public:
+             // input buses, and ignore the contents of output buses.
+             // Note that some hosts (old bitwig and cakewalk) may incorrectly call this function
+             // when the plugin is in an activated state.
++            if (dir == Vst::kInput)
++            {
++                hsDiag::inputActivateCalls.fetch_add (1, std::memory_order_relaxed);
++                hsDiag::lastInputActivateState.store (state != 0 ? 1 : 0, std::memory_order_relaxed);
++            }
++
+             if (dir == Vst::kInput)
+                 bufferMapper.setInputBusHostActive ((size_t) index, state != 0);
+             else
+@@ -3566,6 +3582,24 @@ public:
+         if ((processSetup.symbolicSampleSize == Vst::kSample64) != pluginInstance->isUsingDoublePrecision())
+             return kResultFalse;
+ 
++        {
++            // Raw host input, before JUCE's bus mapper can substitute silence.
++            hsDiag::hostNumInputs.store (data.inputs != nullptr ? (int) data.numInputs : -1, std::memory_order_relaxed);
++            hsDiag::hostInput0Channels.store ((data.inputs != nullptr && data.numInputs > 0) ? (int) data.inputs[0].numChannels : -1,
++                                              std::memory_order_relaxed);
++            float peak = 0.0f;
++
++            if (data.inputs != nullptr && processSetup.symbolicSampleSize == Vst::kSample32)
++                for (int b = 0; b < data.numInputs; ++b)
++                    if (auto** chans = data.inputs[b].channelBuffers32)
++                        for (int c = 0; c < data.inputs[b].numChannels; ++c)
++                            if (chans[c] != nullptr)
++                                for (int s = 0; s < data.numSamples; ++s)
++                                    peak = jmax (peak, std::abs (chans[c][s]));
++
++            hsDiag::hostRawInputPeak.store (peak, std::memory_order_relaxed);
++        }
++
+         if (data.processContext != nullptr)
+         {
+             processContext = *data.processContext;

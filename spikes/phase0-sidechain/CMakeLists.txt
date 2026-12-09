@@ -11,7 +11,12 @@ include(FetchContent)
 FetchContent_Declare(JUCE
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
     GIT_TAG        8.0.15
-    GIT_SHALLOW    TRUE)
+    GIT_SHALLOW    TRUE
+    # Diagnostics only: records whether the host calls activateBus on input buses and
+    # the raw host input level, so the spike window can show the host's side.
+    PATCH_COMMAND  ${CMAKE_COMMAND}
+                   -DPATCH_FILE=${CMAKE_CURRENT_SOURCE_DIR}/patches/juce-vst3-input-diagnostics.patch
+                   -P ${CMAKE_CURRENT_SOURCE_DIR}/patches/apply-patch.cmake)
 FetchContent_MakeAvailable(JUCE)
 
 set(SPIKE_SOURCES
