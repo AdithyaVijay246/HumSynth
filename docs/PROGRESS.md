@@ -160,3 +160,12 @@ Record these the moment they come up.
   host input peak, and the spike window shows both. The patch script is
   checked as idempotent on the patched tree. A fresh-clone apply wasn't
   re-run.
+- FL Studio 21, Patcher hosting diagnostic Spike D, user humming: "HOST
+  activateBus(input) calls: 6, last: ON", "HOST inputs given: 1 bus(es), bus
+  0 has 2 ch", "HOST raw input peak: -inf dBFS", 3881 blocks processed. The
+  activateBus hypothesis is refuted. FL activates the input and supplies
+  valid buffers, but they contain digital silence before JUCE touches them.
+  FL is the source of the silence, not JUCE or the spike. That's three
+  hypotheses refuted (inactive-at-load, aux vs main, activateBus). Not yet
+  done: a control run that proves the measurement can show non-silent host
+  input in FL (for example the same code built as an effect).
