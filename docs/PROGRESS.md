@@ -169,3 +169,11 @@ Record these the moment they come up.
   hypotheses refuted (inactive-at-load, aux vs main, activateBus). Not yet
   done: a control run that proves the measurement can show non-silent host
   input in FL (for example the same code built as an effect).
+- Precedent found for FL (user-supplied search summary, verified against
+  Waves' support article "How to Convert Voice to MIDI with OVox in FL
+  Studio", 2020). Shipped voice-to-MIDI in FL works by putting the plugin on
+  the **mic's audio track** (an effect, not an instrument), turning on its
+  MIDI out, assigning that to a MIDI port in the plugin's Settings, and
+  setting the instrument's MIDI input port to match. This matches our
+  finding that FL instruments take MIDI, not audio. The article doesn't
+  cover VST2 vs VST3, latency, or the FL version.
