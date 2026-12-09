@@ -6,18 +6,18 @@ and this file is stale.
 
 ## Next action
 
-**Phase 0: mic-routing spike** (architecture doc §8, §9.4). The plan is
-approved: `docs/superpowers/plans/2026-12-09-phase0-mic-routing-spike.md`.
-Tasks 1 and 2 are done: the spike builds and passes pluginval. Next is
-Task 3: install the two VST3s, then the user runs
-`docs/phase0-host-test-protocol.md` in FL Studio 21.
+**Before Phase 1 planning: settle the Tier 2 design questions** (Open
+items 3 and 4), then plan Phase 1 against Tier 2. Phase 0 closed on
+2026-12-09 with the user choosing Tier 2 (decision 4). The FL host tests were
+not run, so Tier 1 is untested rather than failed.
 
 ## Component status
 
 | Component | Phase | Status |
 |---|---|---|
-| Mic-routing spike (sidechain test plugin) | 0 | Built, pluginval passes; host testing pending |
-| Mic-input tier decision (Tier 1 vs Tier 2) | 0 | Not started |
+| Mic-routing spike (sidechain test plugin) | 0 | Built, pluginval passes; host tests not run (kept for a later rerun) |
+| Mic-input tier decision (Tier 1 vs Tier 2) | 0 | Done: Tier 2, user decision without host testing (decision 4) |
+| Tier 2 capture app + plugin link | 1 | Not started; design questions open (Open items 3, 4) |
 | CMake project scaffold + test target | 1 | Not started |
 | `PitchTracker` (YIN/pYIN) | 1 | Not started |
 | `NoteSegmenter` | 1 | Not started |
@@ -62,6 +62,17 @@ Number them here as they're made, each with its reasoning.
    HumSynth's mic bus must use this hook (or sit behind a main input). The
    spike builds both shapes: A uses the hook, B has a disabled main input
    plus the sidechain. pluginval 1.0.4 at strictness 5 passes both.
+   This only matters if Tier 1 is ever revisited (see decision 4).
+4. **Mic input: Tier 2 (standalone capture app), "for now"** (user decision,
+   2026-12-09). Phase 0's FL Studio protocol was written but **not run**. The
+   user chose Tier 2 before testing. So nothing showed Tier 1 failing in FL.
+   It is untested. This reverses the default in architecture §9.4, where
+   Tier 2 is the fallback, and the cost is real: a second program (HumSynth
+   Capture) plus a link between it and the plugin, which every user has to
+   run. To revisit, install the spike and run
+   `docs/phase0-host-test-protocol.md`. `spikes/phase0-sidechain/` stays in
+   the repo for that. HumSynth stays an Instrument plugin (§3.1, matching
+   Dubler's plugin), but it no longer needs a sidechain bus.
 
 ## Open items
 
@@ -72,10 +83,25 @@ Number them here as they're made, each with its reasoning.
    §9.3 wins because it is the later, explicitly resolved decision. The user
    still has to confirm this, and then §1 and §6 need fixing. It doesn't block
    anything until Phase 4.
-2. **macOS hosts untested.** Phase 0 can only test FL Studio on Windows.
-   Before HumSynth's mic-input tier counts as settled for macOS, the spike
-   needs a Mac build (VST3, plus AU if Logic comes back into scope) and a
-   rerun of `docs/phase0-host-test-protocol.md` in FL Studio for Mac.
+2. **macOS.** The user wants FL Studio (and similar hosts) on macOS. Under
+   Tier 2 the capture app has to run on macOS too, including the OS
+   microphone permission prompt. If Tier 1 is ever revisited, the spike also
+   needs a Mac build and a rerun of the protocol in FL Studio for Mac.
+3. **Architecture doc is out of date on mic input.** §3.1, §8 (Phase 0/1)
+   and §9.4 still describe Tier 1 (a sidechain bus) as the primary path and
+   Tier 2 as the fallback. That contradicts decision 4. The doc needs updating
+   once the user confirms the wording.
+4. **Tier 2 design questions, undecided. Ask the user before Phase 1
+   planning.** §9.4 describes Tier 2 only loosely ("streams pitch/note data
+   to the plugin instance over local shared memory or a loopback socket"):
+   - Does the capture app run pitch tracking itself and send notes, or send
+     raw audio for the plugin to analyse? §9.4 says pitch/note data.
+   - Link to the plugin: shared memory or a loopback socket (§9.4), or
+     virtual MIDI ports like Dubler?
+   - How does the plugin find a running capture app, and what does the
+     plugin show when the app isn't running?
+   - Is the capture app a separate install, or does it ship in the same
+     installer as the plugin?
 
 ## Environment gotchas
 
@@ -112,3 +138,7 @@ Record these the moment they come up.
 - Phase 0 Task 2: built spike variants A and B (Release). Both pass pluginval
   at strictness 5. Found that JUCE reports an instrument's first input bus as
   `kMain` by default (decision 3).
+- Phase 0 Task 3: wrote the FL Studio 21 host test protocol. The tests
+  weren't run.
+- Phase 0 closed: the user chose Tier 2 for now (decision 4). Logged the doc
+  update and the Tier 2 design questions as Open items 3 and 4.
