@@ -119,4 +119,12 @@ Record these the moment they come up.
   showed only an Output option and no input. Hypothesis: FL only lists input
   buses that are active when the plugin loads, and A's sidechain is declared
   off by default. Added Spike C (A's layout, sidechain on at load), which
-  passes pluginval at strictness 5. Waiting on the user to test C.
+  passes pluginval at strictness 5.
+- FL Studio 21, Spike C, C2: the window was yellow with "Sidechain bus:
+  ENABLED, 2 ch", so FL activates the bus. But Connections still showed only
+  "1. Output" and "Auto map outputs", with no input side. The hypothesis was
+  wrong: FL gives Channel Rack (generator) plugins no audio-input routing,
+  whatever state the bus is in. That matches the FL manual ("instrument
+  channels can't receive audio input"). The direct Channel Rack route fails
+  in FL 21. Next: test hosting the spike inside Patcher in a Mixer effect
+  slot.

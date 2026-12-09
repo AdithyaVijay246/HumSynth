@@ -120,6 +120,7 @@ lists them only as Generators. That alternative is still useful to know about.
 |---|---|---|---|---|---|---|
 | FL Studio | 21.x | A | C1 | | | |
 | FL Studio | 21.x | A | C2 | Fail | | Connections showed only an Output option, no input. Retest with Spike C (sidechain on at load). |
+| FL Studio | 21.x | C | C2 | Fail | | Window yellow, "ENABLED, 2 ch": FL activates the bus, but Connections still shows only "1. Output". FL offers no audio input to Channel Rack plugins. |
 | FL Studio | 21.x | A | C3 | | | |
 | FL Studio | 21.x | A | C4 | | | |
 | FL Studio | 21.x | A | C5 | | | |
