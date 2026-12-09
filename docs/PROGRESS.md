@@ -128,3 +128,11 @@ Record these the moment they come up.
   channels can't receive audio input"). The direct Channel Rack route fails
   in FL 21. Next: test hosting the spike inside Patcher in a Mixer effect
   slot.
+- FL Studio 21, Patcher on Insert 2 (mic input) hosting Spike C: Patcher's
+  Inputs > Audio menu lists C's input as "1. Main Input" (active), and From FL
+  Studio -> Spike C -> To FL Studio was linked. The window stayed yellow
+  (bus on, silent). The mic itself works: with Patcher removed, the insert
+  passes audio (feedback heard). Hypothesis: FL feeds audio only into VST3
+  `kMain` inputs, and C's input is `kAux` (decision 3 hook). Added Spike D
+  (single input, on at load, left as `kMain`), which passes pluginval at
+  strictness 5.

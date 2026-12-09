@@ -14,11 +14,12 @@
 //            input bus 0 as kMain unless VST3ClientExtensions::getPluginHasMainInput()
 //            returns false, so variant 1 overrides that to expose it as kAux (sidechain).
 // Variant 2: a disabled-by-default "Main In" at index 0 (kMain), sidechain at index 1 (kAux).
+// Variant 3: one input bus at index 0, left as JUCE's default kMain (no extensions hook).
 class SpikeProcessor final : public juce::AudioProcessor
 {
 public:
     static constexpr int variant = HS_SPIKE_VARIANT;
-    static constexpr int sidechainBusIndex = (variant == 1 ? 0 : 1);
+    static constexpr int sidechainBusIndex = (variant == 2 ? 1 : 0);
     static constexpr bool sidechainOnByDefault = (HS_SPIKE_SC_DEFAULT_ON != 0);
 
     SpikeProcessor();

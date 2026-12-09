@@ -45,7 +45,7 @@ void SpikeEditor::paint (juce::Graphics& g)
 
     juce::StringArray lines;
     lines.add (juce::String ("HumSynth Phase 0 spike: ")
-               + (SpikeProcessor::variant == 1 ? "aux sidechain only" : "main in + aux sidechain")
+               + (SpikeProcessor::variant == 1 ? "single input as aux" : SpikeProcessor::variant == 2 ? "main in + aux sidechain" : "single input as main")
                + (SpikeProcessor::sidechainOnByDefault ? ", SC on at load" : ", SC off at load"));
     lines.add ("Sidechain bus: " + busState (processor.getSidechainChannels()));
     lines.add ("Sidechain peak: " + toDb (sidechainPeakHold));

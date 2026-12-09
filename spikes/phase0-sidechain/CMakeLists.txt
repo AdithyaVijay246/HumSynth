@@ -55,3 +55,7 @@ add_spike_variant(HumSynthSpikeB "HumSynth Spike B" Hsb0 2 0)
 # input for A in the wrapper's Connections panel; C tests whether FL only lists
 # buses that are already active.
 add_spike_variant(HumSynthSpikeC "HumSynth Spike C" Hsc0 1 1)
+# D: like C (single input, on at load), but reported to the host as kMain instead
+# of kAux. In FL 21's Patcher, C's input was listed and linked yet received silence;
+# D tests whether FL only feeds audio into kMain inputs.
+add_spike_variant(HumSynthSpikeD "HumSynth Spike D" Hsd0 3 1)
