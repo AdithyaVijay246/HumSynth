@@ -8,14 +8,15 @@ and this file is stale.
 
 **Phase 0: mic-routing spike** (architecture doc §8, §9.4). The plan is
 approved: `docs/superpowers/plans/2026-12-09-phase0-mic-routing-spike.md`.
-Task 1 (toolchain) is done. Next is Task 2: build the throwaway spike plugin
-in `spikes/phase0-sidechain/`.
+Tasks 1 and 2 are done: the spike builds and passes pluginval. Next is
+Task 3: install the two VST3s, then the user runs
+`docs/phase0-host-test-protocol.md` in FL Studio 21.
 
 ## Component status
 
 | Component | Phase | Status |
 |---|---|---|
-| Mic-routing spike (sidechain test plugin) | 0 | Not started |
+| Mic-routing spike (sidechain test plugin) | 0 | Built, pluginval passes; host testing pending |
 | Mic-input tier decision (Tier 1 vs Tier 2) | 0 | Not started |
 | CMake project scaffold + test target | 1 | Not started |
 | `PitchTracker` (YIN/pYIN) | 1 | Not started |
@@ -52,6 +53,15 @@ Number them here as they're made, each with its reasoning.
    8.x tag on 2026-12-09. FetchContent keeps the throwaway spike self-contained.
    How the real Phase 1 project pulls in JUCE (submodule, to match Surge, or
    FetchContent) is decided separately when Phase 1 starts.
+3. **Instrument sidechain bus must be marked aux explicitly.** Read in JUCE
+   8.0.15 source (`juce_audio_plugin_client_VST3.cpp`, `getBusInfo`): input
+   bus 0 is reported to the host as VST3 `kMain` unless the processor returns
+   a `VST3ClientExtensions` whose `getPluginHasMainInput()` returns `false`.
+   In that case it's reported as `kAux`. Every later input bus is always
+   `kAux`. Hosts generally only offer *sidechain* routing for aux buses, so
+   HumSynth's mic bus must use this hook (or sit behind a main input). The
+   spike builds both shapes: A uses the hook, B has a disabled main input
+   plus the sidechain. pluginval 1.0.4 at strictness 5 passes both.
 
 ## Open items
 
@@ -83,6 +93,12 @@ Record these the moment they come up.
    `"Visual Studio 17 2022"` CMake generator, which locates MSVC itself, and
    pin `-DCMAKE_GENERATOR_INSTANCE` to the Build Tools path if CMake picks
    the Community instance. Ninja only works from a Developer shell.
+3. **First configure takes about 100 s.** CMake clones JUCE through
+   FetchContent and builds `juceaide`. Later configures are fast.
+4. **pluginval** lives in `tools/pluginval/` (gitignored). To fetch it,
+   download `pluginval_Windows.zip` from the Tracktion/pluginval GitHub
+   releases (v1.0.4 used here) and unzip it there. Run it with
+   `tools/pluginval/pluginval.exe --strictness-level 5 --validate-in-process --validate "<path to .vst3>"`.
 
 ## Session log
 
@@ -93,3 +109,6 @@ Record these the moment they come up.
 - Drafted the Phase 0 plan. The user approved it, and their answers are
   recorded in the plan.
 - Phase 0 Task 1: toolchain check. Everything needed was already installed.
+- Phase 0 Task 2: built spike variants A and B (Release). Both pass pluginval
+  at strictness 5. Found that JUCE reports an instrument's first input bus as
+  `kMain` by default (decision 3).
