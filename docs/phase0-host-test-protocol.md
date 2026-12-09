@@ -116,10 +116,6 @@ lists them only as Generators. That alternative is still useful to know about.
 
 ## Results
 
-**Not run (2026-12-09).** The user chose Tier 2 before testing, so the table
-below is empty. Tier 1 is untested in FL Studio, not failed. See
-`docs/PROGRESS.md` decision 4.
-
 | Host | Version | Variant | Check | Result | Clicks / steps | Notes |
 |---|---|---|---|---|---|---|
 | FL Studio | 21.x | A | C1 | | | |
