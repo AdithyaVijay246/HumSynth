@@ -8,16 +8,28 @@ and this file is stale.
 
 **Phase 0: mic-routing spike** (architecture doc §8, §9.4). The plan is
 approved: `docs/superpowers/plans/2026-12-09-phase0-mic-routing-spike.md`.
-Tasks 1 and 2 are done: the spike builds and passes pluginval. Next is
-Task 3: install the two VST3s, then the user runs
-`docs/phase0-host-test-protocol.md` in FL Studio 21.
+**Resume here (paused 2026-12-09):** FL Studio 21 testing showed an
+*instrument* can't get mic audio in FL. The Channel Rack offers no input,
+and Patcher activates the input but sends silence (session log has the
+evidence). Waiting on two user answers before any more code:
+1. Pick a mic-input design: **(b)** HumSynth as an *effect* on the mic
+   track (one plugin; recommended, but overrides the architecture's
+   "Instrument" choice in §3.1/§9.4), **(c)** two plugins (a small "HumSynth
+   Mic" effect sending MIDI over an FL port to the HumSynth instrument, the
+   OVox pattern), or **Tier 2** (standalone capture app).
+2. Is the user's FL Studio the free trial? If so, check C7 (save/reopen)
+   can't be tested.
+If (b) or (c): turn the spike into an effect and test, live in FL, both
+that mic audio arrives (this doubles as the pending control run) and that
+MIDI from the effect reaches an FL instrument through a MIDI port. Then
+update the architecture doc for the chosen design (ask the user first).
 
 ## Component status
 
 | Component | Phase | Status |
 |---|---|---|
 | Mic-routing spike (sidechain test plugin) | 0 | Built, pluginval passes; host testing pending |
-| Mic-input tier decision (Tier 1 vs Tier 2) | 0 | Not started |
+| Mic-input tier decision (Tier 1 vs Tier 2) | 0 | Blocked on user: Tier 1 as specced fails in FL 21; choose (b)/(c)/Tier 2 |
 | CMake project scaffold + test target | 1 | Not started |
 | `PitchTracker` (YIN/pYIN) | 1 | Not started |
 | `NoteSegmenter` | 1 | Not started |
