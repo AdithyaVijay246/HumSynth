@@ -99,6 +99,15 @@ Record these the moment they come up.
    download `pluginval_Windows.zip` from the Tracktion/pluginval GitHub
    releases (v1.0.4 used here) and unzip it there. Run it with
    `tools/pluginval/pluginval.exe --strictness-level 5 --validate-in-process --validate "<path to .vst3>"`.
+5. **Installing a rebuilt VST3 on Windows.** `C:\Program Files\Common Files\VST3`
+   needs admin rights. A plain `cp` from the shell fails with "Permission
+   denied". Close FL first, then run an elevated
+   `robocopy "<build>\X.vst3" "C:\Program Files\Common Files\VST3\X.vst3" /MIR`
+   (through `Start-Process -Verb RunAs`, which shows the user a UAC prompt),
+   and compare file hashes afterwards. Don't trust the `.vst3` folder's
+   "modified" date in Explorer. It doesn't change when the binary inside
+   (`Contents\x86_64-win\X.vst3`) is replaced, which made a stale install
+   look current.
 
 ## Session log
 
