@@ -89,6 +89,16 @@ Number them here as they're made, each with its reasoning.
    needs a Mac build (VST3, plus AU if Logic comes back into scope) and a
    rerun of `docs/phase0-host-test-protocol.md` in FL Studio for Mac.
 
+## Before the first push (user requirements, 2026-12-14)
+
+- Add a `README.md` and a GPL-3.0 `LICENSE` (full license text) before the
+  repo is pushed anywhere. No push has happened yet. Ask before pushing, per
+  AGENT_RULES §7.
+- Keep the README and the GitHub repo description honest about status, along
+  the lines of "design complete, early prototyping". Don't describe features
+  as working until they are built and tested. The README gets a /humanizer
+  pass (AGENT_RULES §6).
+
 ## Environment gotchas
 
 Record these the moment they come up.
