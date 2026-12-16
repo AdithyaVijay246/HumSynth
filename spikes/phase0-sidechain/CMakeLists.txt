@@ -64,3 +64,9 @@ add_spike_variant(HumSynthSpikeC "HumSynth Spike C" Hsc0 1 1)
 # of kAux. In FL 21's Patcher, C's input was listed and linked yet received silence;
 # D tests whether FL only feeds audio into kMain inputs.
 add_spike_variant(HumSynthSpikeD "HumSynth Spike D" Hsd0 3 1)
+# E: option (d). Same layout and sidechain behaviour as C, plus MicCapture, which opens
+# an OS mic directly (bypassing FL's routing) only when the user clicks in the editor.
+# Same project so it reuses the JUCE fetch and diagnostics patch (no second ~100 s fetch).
+add_spike_variant(HumSynthSpikeE "HumSynth Spike E" Hse0 1 1)
+target_sources(HumSynthSpikeE PRIVATE src/MicCapture.cpp)
+target_compile_definitions(HumSynthSpikeE PRIVATE HS_SPIKE_MIC=1)

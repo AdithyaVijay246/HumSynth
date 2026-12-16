@@ -26,14 +26,79 @@ namespace
 
 SpikeEditor::SpikeEditor (SpikeProcessor& p) : AudioProcessorEditor (p), processor (p)
 {
+   #if HS_SPIKE_MIC
+    // No device enumeration or opening here: only on explicit clicks below.
+    addAndMakeVisible (refreshButton);
+    addAndMakeVisible (typeBox);
+    addAndMakeVisible (deviceBox);
+    addAndMakeVisible (startStopButton);
+    typeBox.setTextWhenNothingSelected ("(click Refresh devices)");
+    deviceBox.setTextWhenNothingSelected ("(input device)");
+    refreshButton.onClick = [this] { refreshDevices(); };
+    typeBox.onChange = [this] { updateDeviceList(); };
+    startStopButton.onClick = [this] { toggleStartStop(); };
+    setSize (640, 560);
+   #else
     setSize (520, 300);
+   #endif
     startTimerHz (30);
 }
 
 SpikeEditor::~SpikeEditor()
 {
     stopTimer();
+   #if HS_SPIKE_MIC
+    processor.getMicCapture().stop(); // closing the editor closes the device
+   #endif
 }
+
+void SpikeEditor::resized()
+{
+   #if HS_SPIKE_MIC
+    auto row = getLocalBounds().reduced (12).removeFromTop (28);
+    refreshButton.setBounds (row.removeFromLeft (130));
+    row.removeFromLeft (8);
+    typeBox.setBounds (row.removeFromLeft (190));
+    row.removeFromLeft (8);
+    startStopButton.setBounds (row.removeFromRight (100));
+    row.removeFromRight (8);
+    deviceBox.setBounds (row);
+   #endif
+}
+
+#if HS_SPIKE_MIC
+void SpikeEditor::refreshDevices()
+{
+    auto& mic = processor.getMicCapture();
+    const auto types = mic.refreshDeviceTypes();
+    typeBox.clear (juce::dontSendNotification);
+    typeBox.addItemList (types, 1);
+    if (types.size() > 0)
+        typeBox.setSelectedItemIndex (0, juce::sendNotificationSync);
+    startStopButton.setButtonText ("Start mic");
+}
+
+void SpikeEditor::updateDeviceList()
+{
+    deviceBox.clear (juce::dontSendNotification);
+    deviceBox.addItemList (processor.getMicCapture().getInputDeviceNames (typeBox.getText()), 1);
+    if (deviceBox.getNumItems() > 0)
+        deviceBox.setSelectedItemIndex (0, juce::dontSendNotification);
+}
+
+void SpikeEditor::toggleStartStop()
+{
+    auto& mic = processor.getMicCapture();
+
+    if (mic.isRunning())
+        mic.stop();
+    else if (typeBox.getText().isNotEmpty() && deviceBox.getText().isNotEmpty())
+        mic.start (typeBox.getText(), deviceBox.getText());
+
+    startStopButton.setButtonText (mic.isRunning() ? "Stop mic" : "Start mic");
+    micPeakHold = 0.0f;
+}
+#endif
 
 void SpikeEditor::timerCallback()
 {
@@ -41,6 +106,9 @@ void SpikeEditor::timerCallback()
     sidechainPeakHold = juce::jmax (processor.getSidechainPeak(), sidechainPeakHold * 0.9f);
     mainInPeakHold = juce::jmax (processor.getMainInPeak(), mainInPeakHold * 0.9f);
     hostRawPeakHold = juce::jmax (juce::hsDiag::hostRawInputPeak.load (std::memory_order_relaxed), hostRawPeakHold * 0.9f);
+   #if HS_SPIKE_MIC
+    micPeakHold = juce::jmax (processor.getMicCapture().drainAndGetPeak(), micPeakHold * 0.9f);
+   #endif
     repaint();
 }
 
@@ -76,6 +144,40 @@ void SpikeEditor::paint (juce::Graphics& g)
     lines.add ("HOST raw input peak: " + toDb (hostRawPeakHold));
 
     auto area = getLocalBounds().reduced (12);
+
+   #if HS_SPIKE_MIC
+    area.removeFromTop (40); // controls row
+    {
+        auto& mic = processor.getMicCapture();
+        const auto s = mic.getStatus();
+        juce::StringArray micLines;
+        micLines.add (juce::String ("MIC (option d): ") + (mic.isRunning() ? "RUNNING" : "stopped"));
+        micLines.add ("Type: " + (s.typeName.isEmpty() ? juce::String ("-") : s.typeName)
+                      + "   Device: " + (s.deviceName.isEmpty() ? juce::String ("-") : s.deviceName));
+        micLines.add ("Rate: " + juce::String (s.sampleRate, 0) + " Hz   Buffer: " + juce::String (s.bufferSize)
+                      + "   Channels: " + juce::String (s.numInputChannels));
+        micLines.add ("Blocks: " + juce::String (mic.getBlocksReceived()) + "   Xruns: " + juce::String (s.xruns)
+                      + "   FIFO overflow frames: " + juce::String (mic.getOverflowFrames()));
+        micLines.add ("Mic peak: " + toDb (micPeakHold));
+        micLines.add ("Error: " + (s.lastError.isEmpty() ? juce::String ("(none)") : s.lastError));
+
+        g.setColour (juce::Colours::white);
+        for (const auto& line : micLines)
+            g.drawFittedText (line, area.removeFromTop (26), juce::Justification::centredLeft, 2);
+
+        // Level bar: -60 dBFS .. 0 dBFS
+        auto bar = area.removeFromTop (18).reduced (0, 2);
+        const auto db = micPeakHold > 0.0f ? juce::Decibels::gainToDecibels (micPeakHold) : -100.0f;
+        const auto frac = juce::jlimit (0.0f, 1.0f, (db + 60.0f) / 60.0f);
+        g.setColour (juce::Colours::black.withAlpha (0.5f));
+        g.fillRect (bar);
+        g.setColour (juce::Colours::limegreen);
+        g.fillRect (bar.withWidth (juce::roundToInt ((float) bar.getWidth() * frac)));
+        area.removeFromTop (10);
+    }
+   #endif
+
+    g.setColour (juce::Colours::white);
     for (const auto& line : lines)
         g.drawText (line, area.removeFromTop (30), juce::Justification::centredLeft);
 }

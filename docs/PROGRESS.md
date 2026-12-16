@@ -74,6 +74,25 @@ Number them here as they're made, each with its reasoning.
    HumSynth's mic bus must use this hook (or sit behind a main input). The
    spike builds both shapes: A uses the hook, B has a disabled main input
    plus the sidechain. pluginval 1.0.4 at strictness 5 passes both.
+4. **Option (d) spike is Spike E, a new target in the existing
+   `spikes/phase0-sidechain` project** (2026-12-16). Keeping it in the same
+   project reuses the JUCE fetch and diagnostics patch, avoiding a second
+   ~100 s configure. It also gives E C's exact layout (single input as aux,
+   on at load) and unchanged sidechain behaviour, so the two are directly
+   comparable. The mic code is in `src/MicCapture.{h,cpp}`, compiled only
+   into E (`HS_SPIKE_MIC=1`). A to D build unchanged.
+5. **Spike E drives `AudioIODeviceType`/`AudioIODevice` directly, not
+   `AudioDeviceManager`.** This is forced by JUCE 8.0.15 source:
+   `AudioDeviceManager::setCurrentAudioDeviceType()` calls
+   `insertDefaultDeviceNames()` and `setAudioDeviceSetup()`, which opens the
+   type's default *output* as well, and `initialise()` picks a type itself.
+   `createDevice("", inputName)` gives an input-only device. ASIO is left out
+   of the picker (user deferred to me). It needs `JUCE_ASIO=1` plus
+   Steinberg's SDK, and ASIO drivers are often single-client. The FIFO stores
+   samples in plain pre-allocated `std::vector<float>`s, not an
+   `AudioBuffer`, because `AudioBuffer`'s write paths set a non-atomic
+   `isClear` flag that its read paths check. That would be a data race
+   between the device callback and the editor.
 
 ## Open items
 
@@ -121,7 +140,12 @@ Record these the moment they come up.
    download `pluginval_Windows.zip` from the Tracktion/pluginval GitHub
    releases (v1.0.4 used here) and unzip it there. Run it with
    `tools/pluginval/pluginval.exe --strictness-level 5 --validate-in-process --validate "<path to .vst3>"`.
-5. **Installing a rebuilt VST3 on Windows.** `C:\Program Files\Common Files\VST3`
+5. **`AudioDeviceManager` opens devices as a side effect.** In JUCE 8.0.15,
+   `setCurrentAudioDeviceType()` immediately opens that type's default input
+   *and output*. Inside a plugin that would grab the default output next to
+   the host's. Use `AudioIODeviceType::createDevice("", input)` for input-only
+   capture (decision 5).
+6. **Installing a rebuilt VST3 on Windows.** `C:\Program Files\Common Files\VST3`
    needs admin rights. A plain `cp` from the shell fails with "Permission
    denied". Close FL first, then run an elevated
    `robocopy "<build>\X.vst3" "C:\Program Files\Common Files\VST3\X.vst3" /MIR`
@@ -132,6 +156,18 @@ Record these the moment they come up.
    look current.
 
 ## Session log
+
+### 2026-12-16
+- New idea from the user: option (d), where the plugin opens the Windows mic
+  itself. The plan was approved
+  (`docs/superpowers/plans/2026-12-16-phase0-option-d-mic-capture.md`).
+- Built Spike E (decisions 4 and 5). The build exits 0 with no warnings from
+  spike code. pluginval 1.0.4 at strictness 5 gives SUCCESS (exit 0) for A,
+  B, C, D and E. E's run included the Editor tests. pluginval didn't touch
+  audio devices: `%TEMP%\HumSynthSpikeE.log` (`C:\Users\adith\AppData\Local\Temp`,
+  checked against Windows `%TEMP%`) was deleted before the run and wasn't
+  created. MicCapture logs every Refresh, Start and Stop there, so the
+  user's first Refresh click in FL is the positive check that the log works.
 
 ### 2026-12-09
 - Ran the session-start routine on a brand-new repo with no commits.

@@ -4,6 +4,14 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <atomic>
 
+#ifndef HS_SPIKE_MIC
+ #define HS_SPIKE_MIC 0
+#endif
+
+#if HS_SPIKE_MIC
+ #include "MicCapture.h"
+#endif
+
 #ifndef HS_SPIKE_VARIANT
  #error "HS_SPIKE_VARIANT must be 1 or 2"
 #endif
@@ -23,6 +31,7 @@ public:
     static constexpr bool sidechainOnByDefault = (HS_SPIKE_SC_DEFAULT_ON != 0);
 
     SpikeProcessor();
+    ~SpikeProcessor() override;
 
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     void prepareToPlay (double, int) override {}
@@ -64,6 +73,11 @@ public:
     int getMidiEventsSeen() const noexcept    { return midiEventsSeen.load (std::memory_order_relaxed); }
     int getBlocksProcessed() const noexcept   { return blocksProcessed.load (std::memory_order_relaxed); }
 
+   #if HS_SPIKE_MIC
+    // Option (d): the plugin opens an OS mic itself. Message-thread use only.
+    MicCapture& getMicCapture() noexcept { return micCapture; }
+   #endif
+
 private:
     static BusesProperties makeBuses();
 
@@ -80,6 +94,10 @@ private:
     std::atomic<int> mainInChannels { 0 };
     std::atomic<int> midiEventsSeen { 0 };
     std::atomic<int> blocksProcessed { 0 };
+
+   #if HS_SPIKE_MIC
+    MicCapture micCapture; // owns no device until the user clicks Refresh/Start
+   #endif
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SpikeProcessor)
 };

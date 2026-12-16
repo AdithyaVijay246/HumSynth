@@ -36,6 +36,13 @@ juce::AudioProcessor::BusesProperties SpikeProcessor::makeBuses()
 
 SpikeProcessor::SpikeProcessor() : AudioProcessor (makeBuses()) {}
 
+SpikeProcessor::~SpikeProcessor()
+{
+   #if HS_SPIKE_MIC
+    micCapture.stop(); // close the OS device before anything else is torn down
+   #endif
+}
+
 bool SpikeProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     if (layouts.getMainOutputChannelSet() != Set::stereo())
