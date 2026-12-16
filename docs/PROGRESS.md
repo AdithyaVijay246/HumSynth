@@ -108,7 +108,7 @@ Number them here as they're made, each with its reasoning.
    needs a Mac build (VST3, plus AU if Logic comes back into scope) and a
    rerun of `docs/phase0-host-test-protocol.md` in FL Studio for Mac.
 
-## Before the first push (user requirements, 2026-12-14)
+## Before the first push (user requirements, 2026-12-14; done 2026-12-16)
 
 - Add a `README.md` and a GPL-3.0 `LICENSE` (full license text) before the
   repo is pushed anywhere. No push has happened yet. Ask before pushing, per
@@ -117,6 +117,11 @@ Number them here as they're made, each with its reasoning.
   the lines of "design complete, early prototyping". Don't describe features
   as working until they are built and tested. The README gets a /humanizer
   pass (AGENT_RULES §6).
+- Done 2026-12-16: `LICENSE` is the GPL-3.0 text from
+  gnu.org/licenses/gpl-3.0.txt (674 lines, checked as plain text).
+  `README.md` states "design complete, early prototyping" and lists only what
+  exists. It went through /humanizer. The GitHub repo description can't be
+  set from here (no `gh` CLI), so the user sets it by hand.
 
 ## Environment gotchas
 
@@ -168,6 +173,10 @@ Record these the moment they come up.
   checked against Windows `%TEMP%`) was deleted before the run and wasn't
   created. MicCapture logs every Refresh, Start and Stop there, so the
   user's first Refresh click in FL is the positive check that the log works.
+- Installed Spike E with the elevated robocopy (user approved). Hash matches
+  the build.
+- Added `README.md` and the GPL-3.0 `LICENSE`, then pushed `main` to
+  `origin` at the user's request (first push; the remote had no refs).
 
 ### 2026-12-09
 - Ran the session-start routine on a brand-new repo with no commits.
