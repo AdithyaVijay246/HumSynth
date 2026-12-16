@@ -135,3 +135,112 @@ holds if C3, C4 and C7 pass and C8 is at least "with difficulty". If FL
 fails, HumSynth moves to **Tier 2**, where a small companion app records the
 mic outside the DAW and sends the notes to the plugin, like Vochlea's Dubler.
 macOS stays open until the protocol is rerun on a Mac.
+
+## Option (d): the plugin opens the mic itself (Spike E)
+
+FL Studio 21 gives instrument plugins silence instead of audio, so Spike E
+skips FL's routing completely. It opens a Windows input device itself, but
+only when you click. It doesn't play the mic back: it only measures it. You
+won't hear your hum through the plugin, and that's expected.
+
+### What Spike E's window shows
+
+- A top row with **Refresh devices**, a device-type list, an input-device
+  list, and **Start mic** / **Stop mic**.
+- `MIC (option d): RUNNING / stopped`.
+- `Type`, `Device`, `Rate`, `Buffer` and `Channels` of the open mic.
+- `Blocks` (mic callbacks received), `Xruns` (dropouts the device reports;
+  `-1` means none open), and `FIFO overflow frames` (samples the window
+  couldn't keep up with).
+- `Mic peak` in dBFS, plus a green level bar (−60 to 0 dBFS).
+- `Error`: any error text from Windows, word for word.
+- Below that, the old sidechain lines, unchanged from Spike C.
+
+Spike E writes every Refresh, Start and Stop to
+`C:\Users\adith\AppData\Local\Temp\HumSynthSpikeE.log`. The first time you
+click **Refresh devices**, that file should appear. That shows the logging
+works, which matters because pluginval left no log at all.
+
+Windows also shows a **microphone icon** in the taskbar's notification area
+while any app is using a mic. Use it as an independent check on whether the
+mic is really open or closed.
+
+### Setup
+
+Load **HumSynth Spike E** in the Channel Rack, like any instrument. There's no
+Patcher and no mixer routing this time. Open its window and click **Refresh
+devices**. For every case, write down the full readout and what you hear and
+see.
+
+**M1. Windows default mic, FL on its own ASIO driver.**
+1. In FL, open **Options > Audio settings** and set Device to **FL Studio
+   ASIO**. Note which output it uses.
+2. In Spike E, pick **Windows Audio** and your default mic, then click
+   **Start mic**.
+3. Hum. **Pass:** `RUNNING`, `Blocks` keeps climbing, `Mic peak` and the bar
+   follow your voice, and FL's own audio still plays normally (play any
+   loop). Note the taskbar mic icon.
+
+**M2. Same mic, FL on a non-ASIO output.**
+1. In FL's Audio settings, choose a non-ASIO output device, for example
+   "Primary Sound Driver" or your speakers by name. Write down exactly what you
+   picked.
+2. Repeat M1 steps 2 and 3. **Pass:** same as M1.
+
+**M3. Mic and output on the same USB-C IEMs.**
+1. Plug in the IEMs. In FL's Audio settings, send FL's output to the IEMs
+   (through FL Studio ASIO's output setting, or by picking the IEMs as a
+   non-ASIO device). Write down which.
+2. In Spike E, click **Refresh devices**, pick **Windows Audio** and the IEMs'
+   mic, then **Start mic**, and hum.
+3. **Pass:** the meter follows your voice and FL's playback through the IEMs
+   keeps working. Note any crackles, dropouts, or a rise in `Xruns`.
+
+**M4. Ten-second hum.** With the mic running (M1 or M2 setup), hum steadily
+for about 10 seconds, then stop, then hum again. **Pass:** the bar rises
+while you hum, falls in the gaps, and doesn't freeze. `FIFO overflow frames`
+stays at 0. Record the peak you saw and the final `Blocks` and `Xruns`.
+
+**M5. Windows mic access turned off.**
+1. Click **Stop mic**. In Windows, go to **Settings > Privacy & security >
+   Microphone** and turn off **Let desktop apps access your microphone**.
+2. In Spike E, click **Start mic** again.
+3. Record exactly what happens: an `Error` line (copy it word for word), or
+   `RUNNING` with the meter stuck at `-inf` (Windows may feed silence rather
+   than fail). There's no pass or fail here. We're recording how it fails.
+4. **Turn the setting back on** afterwards.
+
+**M6. Two instances, plus opening and closing the window.**
+1. Add a second **HumSynth Spike E** to the Channel Rack. Start the mic in
+   both, on the same device. Do both meters move?
+2. Close and reopen one instance's window ten times. Closing the window
+   should stop that instance's mic (it shows `stopped` when reopened).
+3. **Pass:** no crash or freeze, and once both windows are closed (or
+   stopped) the taskbar mic icon goes away within a few seconds.
+
+**M7. Save and reopen.**
+1. With the mic running in a Spike E window, save the project, then close FL
+   completely.
+2. Check that the taskbar mic icon disappears once FL has closed.
+3. Reopen the project. **Pass:** FL loads without errors, Spike E shows
+   `stopped` (it never starts the mic by itself), and the mic icon isn't
+   showing until you click **Start mic**.
+
+### Results (option d)
+
+| Case | FL audio device | Spike E type / device | Rate / buffer / ch | Blocks / xruns / overflow | Mic peak while humming | Error text | Mic icon | Result | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| M1 | | | | | | | | | |
+| M2 | | | | | | | | | |
+| M3 | | | | | | | | | |
+| M4 | | | | | | | | | |
+| M5 | | | | | | | | | |
+| M6 | | | | | | | | | |
+| M7 | | | | | | | | | |
+
+### Pass bar for option (d) (agreed 2026-12-16)
+
+Option (d) is **viable** only if M1 or M2 shows live mic levels following
+your voice inside FL without breaking FL's own audio, **and** M6 and M7 show
+no crash, no stuck device, and no mic left open. Any other outcome gets
+recorded as a failure, with the readouts as evidence.
