@@ -8,8 +8,9 @@ and this file is stale.
 
 **Phase 1: capture core.** Plan approved 2026-12-17:
 `docs/superpowers/plans/2026-12-17-phase1-capture-core.md`. Steps done: scaffold, 1
-(YIN), 2 (`NoteSegmenter`), 3 (`TempoTapper`), 4 (`RhythmQuantizer`), 5 (`TakeModel`), 6 (`MidiExporter`), 7 (`TakeRecorder`, `analyseTake`). Current
-step: 8, `ClickTrack`. The `HumSynth` VST3 target is
+(YIN), 2 (`NoteSegmenter`), 3 (`TempoTapper`), 4 (`RhythmQuantizer`), 5 (`TakeModel`), 6 (`MidiExporter`), 7 (`TakeRecorder`, `analyseTake`), 8
+(`ClickTrack`). Current step: 9, the `HumSynth` plugin target and state
+round trip. The `HumSynth` VST3 target is
 deferred to step 9 so no plugin code exists before a test drives it.
 
 ## Phase 0 decision (2026-12-17)
@@ -66,7 +67,7 @@ little and avoids the clock issue there.
 | `TakeRecorder` + `analyseTake` pipeline | 1 | Done: 12 tests green, incl. a synthesized C-D-E hum end to end. The device glue (from Spike E) comes with the plugin in step 9 |
 | `NoteSegmenter` | 1 | Done: 10 tests green |
 | `TempoTapper` | 1 | Done: 9 tests green |
-| `ClickTrack` | 1 | Not started |
+| `ClickTrack` | 1 | Done: 7 tests green (beat-exact, block-size independent, accented downbeat) |
 | `RhythmQuantizer` | 1 | Done: 10 tests green |
 | `TakeModel` (immutable snapshots, versioned state) | 1 | Done: value type + versioned binary format, 7 tests green; the atomic snapshot swap comes with the plugin (step 9) |
 | `TakeDisplayComponent` (read-only, drag-out MIDI export) | 1 | Not started |
@@ -162,6 +163,12 @@ Number them here as they're made, each with its reasoning.
     (`HUMSYNTH_JUCE_SOURCES`), and `humsynth_tests` is a `juce_add_console_app`
     like JUCE's own UnitTestRunner, with Catch2WithMain providing `main`. The
     root project fetches JUCE 8.0.15 without the spike's diagnostics patch.
+
+13. **Click track plays on the host's clock, the mic records on its own.**
+    Beat 1 sounds on the first plugin output sample after Record, and the
+    quantizer treats record start as beat 1. Input and output latency mean
+    the hum lags the click slightly; Phase 1 ignores this, and quantizing
+    absorbs small offsets. Revisit if real takes land consistently late.
 
 ## Open items
 

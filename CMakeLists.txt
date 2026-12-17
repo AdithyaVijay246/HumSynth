@@ -30,7 +30,8 @@ add_library(humsynth_core STATIC
     src/capture/RhythmQuantizer.cpp
     src/model/TakeModel.cpp
     src/capture/TakeRecorder.cpp
-    src/capture/TakePipeline.cpp)
+    src/capture/TakePipeline.cpp
+    src/capture/ClickTrack.cpp)
 target_include_directories(humsynth_core PUBLIC src)
 if(MSVC)
     target_compile_options(humsynth_core PRIVATE /W4 /permissive-)
@@ -63,7 +64,8 @@ if(HUMSYNTH_BUILD_TESTS)
         tests/model/TakeModelTests.cpp
         tests/export/MidiExporterTests.cpp
         tests/capture/TakeRecorderTests.cpp
-        tests/capture/TakePipelineTests.cpp)
+        tests/capture/TakePipelineTests.cpp
+        tests/capture/ClickTrackTests.cpp)
     target_include_directories(humsynth_tests PRIVATE tests)
     target_compile_definitions(humsynth_tests PRIVATE JUCE_USE_CURL=0 JUCE_WEB_BROWSER=0)
     target_link_libraries(humsynth_tests PRIVATE
