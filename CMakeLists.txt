@@ -12,7 +12,8 @@ include(FetchContent)
 # can't touch the audio device or the GUI.
 # ---------------------------------------------------------------------------
 add_library(humsynth_core STATIC
-    src/capture/YinPitchTracker.cpp)
+    src/capture/YinPitchTracker.cpp
+    src/capture/NoteSegmenter.cpp)
 target_include_directories(humsynth_core PUBLIC src)
 if(MSVC)
     target_compile_options(humsynth_core PRIVATE /W4 /permissive-)
@@ -32,7 +33,8 @@ if(HUMSYNTH_BUILD_TESTS)
     FetchContent_MakeAvailable(Catch2)
 
     add_executable(humsynth_tests
-        tests/capture/YinPitchTrackerTests.cpp)
+        tests/capture/YinPitchTrackerTests.cpp
+        tests/capture/NoteSegmenterTests.cpp)
     target_include_directories(humsynth_tests PRIVATE tests)
     target_link_libraries(humsynth_tests PRIVATE humsynth_core Catch2::Catch2WithMain)
 
