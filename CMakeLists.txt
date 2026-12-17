@@ -6,6 +6,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(FetchContent)
 
+FetchContent_Declare(JUCE
+    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+    GIT_TAG        8.0.15
+    GIT_SHALLOW    TRUE)
+FetchContent_MakeAvailable(JUCE)
+
+# Code that needs JUCE but no plugin wrapper. It's compiled into each target
+# that uses it (the plugin and the tests), because JUCE modules have to be
+# linked PRIVATE (JUCE "CMake API.md", juce_add_module).
+set(HUMSYNTH_JUCE_SOURCES
+    src/export/MidiExporter.cpp)
+
 # ---------------------------------------------------------------------------
 # humsynth_core: plain C++ (no JUCE). Pitch tracking, segmentation, tempo,
 # quantizing and the take model live here so they build and test fast and
@@ -35,14 +47,26 @@ if(HUMSYNTH_BUILD_TESTS)
         GIT_SHALLOW    TRUE)
     FetchContent_MakeAvailable(Catch2)
 
-    add_executable(humsynth_tests
+    # A JUCE console app, the way JUCE builds its own UnitTestRunner, so the
+    # tests can link JUCE modules. Catch2WithMain supplies main().
+    juce_add_console_app(humsynth_tests
+        NEEDS_WEB_BROWSER FALSE
+        NEEDS_CURL FALSE)
+    target_sources(humsynth_tests PRIVATE
+        ${HUMSYNTH_JUCE_SOURCES}
         tests/capture/YinPitchTrackerTests.cpp
         tests/capture/NoteSegmenterTests.cpp
         tests/capture/TempoTapperTests.cpp
         tests/capture/RhythmQuantizerTests.cpp
-        tests/model/TakeModelTests.cpp)
+        tests/model/TakeModelTests.cpp
+        tests/export/MidiExporterTests.cpp)
     target_include_directories(humsynth_tests PRIVATE tests)
-    target_link_libraries(humsynth_tests PRIVATE humsynth_core Catch2::Catch2WithMain)
+    target_compile_definitions(humsynth_tests PRIVATE JUCE_USE_CURL=0 JUCE_WEB_BROWSER=0)
+    target_link_libraries(humsynth_tests PRIVATE
+        humsynth_core
+        Catch2::Catch2WithMain
+        juce::juce_audio_basics
+        juce::juce_recommended_config_flags)
 
     list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
     include(CTest)

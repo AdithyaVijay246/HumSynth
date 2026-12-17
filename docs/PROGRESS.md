@@ -8,8 +8,8 @@ and this file is stale.
 
 **Phase 1: capture core.** Plan approved 2026-12-17:
 `docs/superpowers/plans/2026-12-17-phase1-capture-core.md`. Steps done: scaffold, 1
-(YIN), 2 (`NoteSegmenter`), 3 (`TempoTapper`), 4 (`RhythmQuantizer`), 5 (`TakeModel`). Current step: 6,
-`MidiExporter` (first JUCE-linked code). The `HumSynth` VST3 target is
+(YIN), 2 (`NoteSegmenter`), 3 (`TempoTapper`), 4 (`RhythmQuantizer`), 5 (`TakeModel`), 6 (`MidiExporter`). Current step: 7,
+`CaptureSession`. The `HumSynth` VST3 target is
 deferred to step 9 so no plugin code exists before a test drives it.
 
 ## Phase 0 decision (2026-12-17)
@@ -62,7 +62,7 @@ little and avoids the clock issue there.
 | Mic-input decision | 0 | Done: plugin-owned capture (architecture v0.4, §9.4) |
 | CMake project scaffold + test target | 1 | Done: `humsynth_core` + Catch2 `humsynth_tests` under ctest |
 | `PitchTracker` (YIN/pYIN) | 1 | Done: `YinPitchTracker`, 6 tests green |
-| `MidiExporter` | 1 | Not started |
+| `MidiExporter` | 1 | Done: SMF type 1, 960 PPQ, tempo + 4/4; 5 tests green (read back with `juce::MidiFile`) |
 | `CaptureSession` (plugin-owned mic, take buffer) | 1 | Not started |
 | `NoteSegmenter` | 1 | Done: 10 tests green |
 | `TempoTapper` | 1 | Done: 9 tests green |
@@ -158,6 +158,11 @@ Number them here as they're made, each with its reasoning.
     allocating). Phase 2's key/scale fields will be version 2, with a v1
     migration in `deserialize`.
 
+12. **JUCE-dependent code is compiled into each target that needs it**
+    (`HUMSYNTH_JUCE_SOURCES`), and `humsynth_tests` is a `juce_add_console_app`
+    like JUCE's own UnitTestRunner, with Catch2WithMain providing `main`. The
+    root project fetches JUCE 8.0.15 without the spike's diagnostics patch.
+
 ## Open items
 
 1. **Design doc conflict, LLM hosting.** Architecture §1 lists "On-device LLM"
@@ -203,7 +208,7 @@ Record these the moment they come up.
    `"Visual Studio 17 2022"` CMake generator, which locates MSVC itself, and
    pin `-DCMAKE_GENERATOR_INSTANCE` to the Build Tools path if CMake picks
    the Community instance. Ninja only works from a Developer shell.
-3. **First configure takes about 100 s.** CMake clones JUCE through
+3. **First configure takes about 100 s** (78 s for the root project). CMake clones JUCE through
    FetchContent and builds `juceaide`. Later configures are fast.
 4. **pluginval** lives in `tools/pluginval/` (gitignored). To fetch it,
    download `pluginval_Windows.zip` from the Tracktion/pluginval GitHub
