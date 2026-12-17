@@ -8,7 +8,8 @@ and this file is stale.
 
 **Phase 1: capture core.** Plan approved 2026-12-17:
 `docs/superpowers/plans/2026-12-17-phase1-capture-core.md`. Steps done: scaffold, 1
-(YIN), 2 (`NoteSegmenter`). Current step: 3, `TempoTapper`. The `HumSynth` VST3 target is
+(YIN), 2 (`NoteSegmenter`), 3 (`TempoTapper`). Current step: 4,
+`RhythmQuantizer`. The `HumSynth` VST3 target is
 deferred to step 9 so no plugin code exists before a test drives it.
 
 ## Phase 0 decision (2026-12-17)
@@ -64,7 +65,7 @@ little and avoids the clock issue there.
 | `MidiExporter` | 1 | Not started |
 | `CaptureSession` (plugin-owned mic, take buffer) | 1 | Not started |
 | `NoteSegmenter` | 1 | Done: 10 tests green |
-| `TempoTapper` | 1 | Not started |
+| `TempoTapper` | 1 | Done: 9 tests green |
 | `ClickTrack` | 1 | Not started |
 | `RhythmQuantizer` | 1 | Not started |
 | `TakeModel` (immutable snapshots, versioned state) | 1 | Not started |
