@@ -186,7 +186,7 @@ This is the "make me a lead like X song" / "make this wider" / "add more voices"
 
 | Component | Runs on | Notes |
 |---|---|---|
-| Pitch tracking, note segmentation | Audio thread (analysis) → results pushed to a lock-free queue | Keep the per-frame YIN computation cheap; no allocation, no locks. |
+| Mic capture, then pitch tracking and note segmentation | Device callback thread (capture only) → background thread (analysis after Stop) | The device callback only copies samples into a pre-allocated take buffer (60 s max): no allocation, no locks. YIN and segmentation run over the finished buffer on a background thread, which fits hum-then-review (§9.6) and keeps the real-time path trivial. Changed in v0.4 with plugin-owned capture (§9.4). |
 | Rhythm quantization, chord theory, key detection | Message/background thread, triggered on phrase-end | Not real-time critical; can allocate freely. Produces one immutable `TakeModel` snapshot per take, swapped in atomically for the message thread/UI to read — there's no in-place mutation of a live model, so there's nothing to race against (§3.5, §9.10, §9.14). |
 | Take display, synth-patch undo stack | Message thread | Standard JUCE component threading; read-only take viewer plus the plugin's own dedicated undo control (§3.5, §9.11) — scoped to synth patch changes only, separate from host undo. |
 | Surge XT audio rendering | Audio thread | This is Surge's own real-time-safe rendering path; parameter changes must be applied via whatever lock-free parameter-set mechanism Surge exposes (confirm exact mechanism against current Surge source — this is an implementation detail to verify, not assume). |

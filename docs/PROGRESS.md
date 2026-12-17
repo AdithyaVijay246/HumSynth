@@ -6,10 +6,10 @@ and this file is stale.
 
 ## Next action
 
-**Phase 1: capture core** (architecture §8), built on plugin-owned mic
-capture (§9.4, updated to v0.4 on 2026-12-17 with the user's approval).
-First step: write the Phase 1 plan and get it approved before any code.
-Phase 1 code is real product code, so the TDD loop applies from here on.
+**Phase 1: capture core.** Plan approved 2026-12-17:
+`docs/superpowers/plans/2026-12-17-phase1-capture-core.md`. Current step:
+project scaffold (root CMake, `humsynth_core`, `HumSynth` VST3, Catch2
+`humsynth_tests` under ctest). Then the TDD build order in the plan.
 
 ## Phase 0 decision (2026-12-17)
 
@@ -57,10 +57,12 @@ little and avoids the clock issue there.
 
 | Component | Phase | Status |
 |---|---|---|
-| Mic-routing spike (sidechain test plugin) | 0 | Built, pluginval passes; host testing pending |
-| Mic-input tier decision (Tier 1 vs Tier 2) | 0 | Blocked on user: Tier 1 as specced fails in FL 21; choose (b)/(c)/Tier 2 |
+| Mic-routing spikes A to E | 0 | Done; Spike E (plugin-owned mic) passed M1, M2, M6, M7 |
+| Mic-input decision | 0 | Done: plugin-owned capture (architecture v0.4, §9.4) |
 | CMake project scaffold + test target | 1 | Not started |
 | `PitchTracker` (YIN/pYIN) | 1 | Not started |
+| `MidiExporter` | 1 | Not started |
+| `CaptureSession` (plugin-owned mic, take buffer) | 1 | Not started |
 | `NoteSegmenter` | 1 | Not started |
 | `TempoTapper` | 1 | Not started |
 | `ClickTrack` | 1 | Not started |
@@ -122,6 +124,15 @@ Number them here as they're made, each with its reasoning.
    `AudioBuffer`, because `AudioBuffer`'s write paths set a non-atomic
    `isClear` flag that its read paths check. That would be a data race
    between the device callback and the editor.
+
+6. **Phase 1 analysis runs after Stop, not on the audio thread** (user left
+   it to me, 2026-12-17). The device callback copies the hum into a
+   pre-allocated 60 s buffer; YIN and segmentation run on a background thread
+   once the user presses Stop. Simpler real-time path, testable without a
+   device, and hum-then-review (§9.6) needs no live analysis. Architecture §5
+   updated to match.
+7. **Phase 1 test framework is Catch2 v3 via FetchContent** (user approved).
+   BSL-1.0, GPL-compatible, integrates with ctest.
 
 ## Open items
 
