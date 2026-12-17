@@ -230,7 +230,7 @@ stays at 0. Record the peak you saw and the final `Blocks` and `Xruns`.
 
 | Case | FL audio device | Spike E type / device | Rate / buffer / ch | Blocks / xruns / overflow | Mic peak while humming | Error text | Mic icon | Result | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| M1 | | | | | | | | | |
+| M1 | FL Studio ASIO | Windows Audio / Microphone Array (Realtek(R) Audio) | 48000 / 480 / 2 | 319 / 1 / 0 (screenshot ~3 s after Start) | -28.3 dBFS | (none) | not reported | **Pass** (2026-12-17) | User: bar followed the hum and dropped when they stopped; FL loop kept playing without crackles. The xrun was likely at startup, not confirmed. |
 | M2 | | | | | | | | | |
 | M3 | | | | | | | | | |
 | M4 | | | | | | | | | |
