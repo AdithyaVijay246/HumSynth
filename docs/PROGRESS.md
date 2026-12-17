@@ -6,10 +6,10 @@ and this file is stale.
 
 ## Next action
 
-**Phase 0 is answered: option (d) works in FL Studio 21 on Windows** (see
-"Phase 0 decision" below). Waiting on the user to approve updating
-architecture §3.1 and §9.4 to record (d) as the mic-input design. Don't edit
-those sections, and don't start Phase 1, until they say yes.
+**Phase 1: capture core** (architecture §8), built on plugin-owned mic
+capture (§9.4, updated to v0.4 on 2026-12-17 with the user's approval).
+First step: write the Phase 1 plan and get it approved before any code.
+Phase 1 code is real product code, so the TDD loop applies from here on.
 
 ## Phase 0 decision (2026-12-17)
 
@@ -46,7 +46,8 @@ The user chose to leave this for later.
 - **Tier 2, a companion capture app.** The most work, and a second program
   to install and run.
 
-**Recommendation: (d).** It's the only option tested end to end in FL, it
+**Recommendation: (d).** The user approved it on 2026-12-17, and
+architecture §3.1/§9.4 now record it (v0.4). It's the only option tested end to end in FL, it
 keeps the one-instrument design, and its clock limit doesn't matter for the
 offline hum-then-review flow. Keep the host sidechain path in the design as a
 second input for hosts that do pass audio to instruments, since it costs

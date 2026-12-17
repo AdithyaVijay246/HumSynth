@@ -2,7 +2,7 @@
 
 **A VST3 plugin that turns hummed melodies into MIDI (notes or chords), with an embedded, chat-controllable synth (Surge XT).**
 
-Status: v0.3 design doc, based on the "solid MVP" scope (monophonic YIN/pYIN pitch tracking, auto key-detection with manual override, diatonic triad/7th chord completion, Surge XT as the sound engine).
+Status: v0.4 design doc (v0.4: mic input decided by the Phase 0 spike, see §9.4), based on the "solid MVP" scope (monophonic YIN/pYIN pitch tracking, auto key-detection with manual override, diatonic triad/7th chord completion, Surge XT as the sound engine).
 
 ---
 
@@ -85,8 +85,8 @@ Everything left of "Take Model" is about *getting notes*; everything right of it
 ### 3.1 Plugin shell (JUCE + VST3)
 
 - **Framework**: JUCE 8, CMake-based build (matches Surge XT's own toolchain, see §7).
-- **Plugin category: Instrument** (`kVstInstrumentClass`), confirmed as the right call after further research — see §9.4 for the full reasoning and the two-tier mic-input plan it produced. In short: it's a VST3 instrument with an optional audio *sidechain input bus* for the mic/vocal signal (the same bus mechanism vocoder-style instrument plugins already use), a main audio *output* bus (the embedded Surge-based synth's rendered audio), and a MIDI event output for drag-and-drop export (§3.5).
-- Hosts the audio input (mic, arriving via the sidechain input bus), the audio output (from the embedded synth), and MIDI output (for dragging a captured phrase onto another track as a `.mid` file, or routing it live to another instrument).
+- **Plugin category: Instrument** (`kVstInstrumentClass`), confirmed as the right call after further research — see §9.4 for the full reasoning and the mic-input plan the Phase 0 spike settled on. In short: it's a VST3 instrument that opens the microphone itself through the OS audio API when the user clicks a record/mic button (tested working in FL Studio 21, where hosts give instruments no usable audio input), plus an optional audio *sidechain input bus* as a second route for hosts that do pass audio to instruments (the same bus mechanism vocoder-style instrument plugins already use), a main audio *output* bus (the embedded Surge-based synth's rendered audio), and a MIDI event output for drag-and-drop export (§3.5).
+- Hosts the audio input (mic, captured by the plugin from the OS audio device, or arriving via the sidechain input bus where the host supports it), the audio output (from the embedded synth), and MIDI output (for dragging a captured phrase onto another track as a `.mid` file, or routing it live to another instrument).
 - Reads host transport (tempo, play/stop) when available, but must not *require* it — many users will run this as a standalone-feeling instrument on a track with no tempo set, which is exactly why the plugin has its own tap-tempo control.
 - All real-time-unsafe work (pitch analysis smoothing, chord-theory computation, LLM calls, UI updates) happens off the audio thread; the audio thread only ever reads lock-free queues/atomics. This is the single most important real-time constraint in the whole design and should be enforced with a thread-sanitizer pass and a "no allocation on the audio thread" static check in CI.
 - **Session persistence.** The plugin implements `AudioProcessor::getStateInformation`/`setStateInformation` to serialize everything needed to fully restore a take when the host project is reopened: the `TakeModel` (notes/chords, take metadata), the key/tempo/quantize settings, and the current `SynthPatch`. Each serialized blob carries a schema-version field from day one, so a later release that changes the `TakeModel` or `SynthPatch` layout can detect and migrate (or at least fail gracefully on) state written by an older version. See §9.7.
@@ -277,7 +277,7 @@ You want this fully open source, so: release the whole plugin under GPL-3.0, mat
 ### 9.3 LLM provider/hosting — resolved
 Default to a **local, free, permissively-licensed small model** (Phi-4-mini-instruct, MIT, or Qwen2.5/3-3B-Instruct, Apache-2.0) run through llama.cpp (MIT-licensed) at Q4_K_M quantization (~2–3GB), constrained to valid JSON via a GBNF grammar. Free to run, private by default (nothing leaves the user's machine), and license-consistent with the rest of the GPL-3.0 project. A remote-API option can exist later as an opt-in "faster/smarter" toggle, but isn't the default. See §3.8.
 
-### 9.4 Mic input routing, revised — staying an Instrument, with a two-tier plan
+### 9.4 Mic input routing, revised — staying an Instrument; plugin-owned mic capture chosen after Phase 0
 
 Correcting course from the previous version of this doc: HumSynth should ship as an **Instrument** plugin, not an audio effect — that's both what you want and, on closer research, the right category for something meant to sit on its own track with a piano-roll UI and drag-and-drop MIDI export, matching the actual reference products for "MIDI drag-and-drop instrument plugin":
 
@@ -291,6 +291,16 @@ Correcting course from the previous version of this doc: HumSynth should ship as
 2. **Fallback path — Dubler-style standalone capture + local IPC**, built only if Tier 1 testing turns up a host where instrument-sidechain routing is genuinely unusable or too confusing for the target (non-technical) user. A small standalone HumSynth Capture app grabs the mic directly via the OS audio API (bypassing the DAW's audio graph entirely, exactly like Dubler) and streams pitch/note data to the plugin instance over local shared memory or a loopback socket. This guarantees a working path on every host at the cost of an extra running process — a real UX cost, which is why it's a fallback, not the default.
 
 This keeps the "instrument with a piano roll and drag-and-drop MIDI export" identity you want, gives a fast default path that should work on modern hosts out of the box, and has a proven fallback in reserve rather than an unproven one.
+
+**Phase 0 outcome (2026-12-17): plugin-owned mic capture is the primary path.** Testing in FL Studio 21 on Windows ruled out Tier 1 as the default. The Channel Rack offers no audio input to instrument plugins, and Patcher activates the input bus but passes digital silence. A third option was then tested and works: the instrument opens the mic itself through the OS audio API (WASAPI shared mode on Windows), only on an explicit click, with no companion app. A spike (Spike E) showed live mic levels inside FL while FL kept playing on its own ASIO driver and on a non-ASIO device, ran two instances on one mic at once, closed the device on stop and on project close, and didn't reopen it on project load. Full evidence is in `docs/PROGRESS.md` and `docs/phase0-host-test-protocol.md`.
+
+The plan is now:
+
+1. **Primary: the plugin captures the mic itself.** Device picker and start/stop in the plugin UI. The device is opened only when the user starts capture and closed when they stop, close the editor, or unload the plugin. The device callback only copies samples into a pre-allocated lock-free FIFO; analysis runs off that thread.
+2. **Secondary: the host sidechain input bus**, kept for hosts that do pass audio to instruments. It's cheap to keep and avoids the clock issue below.
+3. **Tier 2 (standalone capture app) is no longer planned.** It stays as a documented fallback if plugin-owned capture fails on a target platform.
+
+Known limits of plugin-owned capture: the mic runs on its own clock, separate from the host's, so captured audio isn't sample-aligned with the host timeline. That's fine for the offline hum-then-review flow (§9.6), but anything synced to playback would need resampling or drift handling. The UI must make it obvious when the mic is open, since plugins rarely open it themselves. macOS (CoreAudio, and the host app's microphone permission) is untested, as are hosts other than FL Studio 21.
 
 ### 9.5 Will we be training our own pitch-recognition model?
 No — and there's no need to. The MVP pitch tracker (§3.2) is YIN/pYIN, a classical DSP algorithm (no training, no weights, just a documented signal-processing procedure to implement). The v2 neural upgrade path mentioned in §3.2 (CREPE, Spotify's Basic Pitch, or a newer lightweight model like SwiftF0) also doesn't require training from scratch: these are already open source with published pretrained weights, trained on large labeled pitch datasets by their original authors — the work there is exporting/quantizing an existing model (e.g. to ONNX) and writing the C++ inference glue, not building a training pipeline or collecting your own labeled humming data. Training a custom model would only become worth considering much later, if pretrained models demonstrably underperform on humming specifically (as opposed to singing/speech, which is what most of these models are trained on) — and even then, fine-tuning an existing open model on a small humming-specific dataset would come well before training one from scratch.
