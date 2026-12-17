@@ -71,7 +71,7 @@ little and avoids the clock issue there.
 | `RhythmQuantizer` | 1 | Done: 10 tests green |
 | `TakeModel` (immutable snapshots, versioned state) | 1 | Done: value type + versioned binary format, 7 tests green; the atomic snapshot swap comes with the plugin (step 9) |
 | `TakeDisplayComponent` (read-only, drag-out MIDI export) | 1 | Not started |
-| Session persistence (`getStateInformation`/`setStateInformation`) | 1 | Not started |
+| Session persistence (`getStateInformation`/`setStateInformation`) | 1 | `PluginState` done: versioned ValueTree, 7 tests green. Processor wiring next |
 | `KeyEngine` (auto + manual, scale snapping) | 2 | Not started |
 | `ChordEngine` (diatonic harmonization, voice-leading) | 2 | Not started |
 | `docs/synth-patch-schema.md` | 3 | Not started |

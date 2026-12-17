@@ -16,7 +16,8 @@ FetchContent_MakeAvailable(JUCE)
 # that uses it (the plugin and the tests), because JUCE modules have to be
 # linked PRIVATE (JUCE "CMake API.md", juce_add_module).
 set(HUMSYNTH_JUCE_SOURCES
-    src/export/MidiExporter.cpp)
+    src/export/MidiExporter.cpp
+    src/plugin/PluginState.cpp)
 
 # ---------------------------------------------------------------------------
 # humsynth_core: plain C++ (no JUCE). Pitch tracking, segmentation, tempo,
@@ -65,13 +66,15 @@ if(HUMSYNTH_BUILD_TESTS)
         tests/export/MidiExporterTests.cpp
         tests/capture/TakeRecorderTests.cpp
         tests/capture/TakePipelineTests.cpp
-        tests/capture/ClickTrackTests.cpp)
+        tests/capture/ClickTrackTests.cpp
+        tests/plugin/PluginStateTests.cpp)
     target_include_directories(humsynth_tests PRIVATE tests)
     target_compile_definitions(humsynth_tests PRIVATE JUCE_USE_CURL=0 JUCE_WEB_BROWSER=0)
     target_link_libraries(humsynth_tests PRIVATE
         humsynth_core
         Catch2::Catch2WithMain
         juce::juce_audio_basics
+        juce::juce_data_structures
         juce::juce_recommended_config_flags)
 
     list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
