@@ -275,7 +275,7 @@ Record these the moment they come up.
 - Built Spike E (decisions 4 and 5). The build exits 0 with no warnings from
   spike code. pluginval 1.0.4 at strictness 5 gives SUCCESS (exit 0) for A,
   B, C, D and E. E's run included the Editor tests. pluginval didn't touch
-  audio devices: `%TEMP%\HumSynthSpikeE.log` (`C:\Users\adith\AppData\Local\Temp`,
+  audio devices: `%TEMP%\HumSynthSpikeE.log` (path
   checked against Windows `%TEMP%`) was deleted before the run and wasn't
   created. MicCapture logs every Refresh, Start and Stop there, so the
   user's first Refresh click in FL is the positive check that the log works.

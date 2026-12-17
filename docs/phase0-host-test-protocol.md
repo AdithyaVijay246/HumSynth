@@ -41,7 +41,7 @@ FL only scans for VST3 plugins in fixed folders, and the 64-bit one is
 build can't copy into it without admin rights. Copy them by hand instead:
 
 1. Open File Explorer at
-   `C:\Users\adith\Desktop\Projects\HumSynth\build\spike\HumSynthSpikeA_artefacts\Release\VST3\`.
+   `build\spike\HumSynthSpikeA_artefacts\Release\VST3\` inside the repo.
 2. Copy the folder `HumSynth Spike A.vst3`. It looks like a folder, and that
    is normal: a VST3 plugin is a folder.
 3. Paste it into `C:\Program Files\Common Files\VST3`. Windows will ask for
@@ -157,7 +157,7 @@ won't hear your hum through the plugin, and that's expected.
 - Below that, the old sidechain lines, unchanged from Spike C.
 
 Spike E writes every Refresh, Start and Stop to
-`C:\Users\adith\AppData\Local\Temp\HumSynthSpikeE.log`. The first time you
+`%TEMP%\HumSynthSpikeE.log`. The first time you
 click **Refresh devices**, that file should appear. That shows the logging
 works, which matters because pluginval left no log at all.
 

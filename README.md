@@ -1,46 +1,75 @@
 # HumSynth
 
-**Status: design complete, early prototyping.** HumSynth doesn't turn a hum
-into notes yet. What's here today is the design and a few throwaway
-experiments about how a plugin can get microphone audio.
+**Status: early prototype.** The hum-to-notes core is built and covered by
+unit tests, and the VST3 plugin passes pluginval. It hasn't yet been checked
+end to end with a real hummed melody in a DAW. Key/chord correction, the
+built-in synth and the LLM sound controls are designed but not built.
 
-## What it's meant to be
+## What it is
 
-HumSynth is a planned VST3 instrument plugin for people who make music without
-formal music theory. You hum a phrase, and it gives you MIDI notes, or chords
-built around your melody, that you can drag into your DAW. The plan:
+HumSynth is a VST3 instrument plugin for people who make music without formal
+music theory. You hum a phrase into your mic, and it gives you the notes as
+MIDI that you can drag straight into your DAW.
 
-- Track the pitch of your hum with the YIN algorithm and turn it into notes.
-- Correct notes that drift off pitch by estimating the key and pulling notes
-  toward it. Chord mode harmonises each note with a chord from that key.
-- Play the result through an embedded synth (Surge XT) that you can shape with
-  knobs or by describing the sound in plain language to a small local LLM.
-- Show the generated take read-only. Editing happens in your DAW's own piano
-  roll after you drag the MIDI out.
+## What works today (Phase 1)
 
-The full design and the reasoning behind each decision are in
-[`humsynth-architecture.md`](humsynth-architecture.md).
+- HumSynth opens the microphone itself, only while you're recording, and
+  shows a red "MIC ON" indicator. This route came out of Phase 0 testing in
+  FL Studio 21, which passes only silence to an instrument plugin's audio
+  input (details in `docs/PROGRESS.md`).
+- Pitch tracking uses the YIN algorithm, implemented from the paper (de
+  Cheveigné and Kawahara, 2002) rather than taken from a library.
+- A note segmenter turns the pitch track into notes. It copes with breathy
+  gaps, single-frame octave errors and light vibrato.
+- Timing comes from tap tempo and a quantizer that snaps notes to a 1/4, 1/8
+  or 1/16 grid at an adjustable strength. An optional click plays while you
+  hum.
+- The take shows up read-only, and you drag it into the DAW as a standard
+  MIDI file.
+- The take and settings are saved with the project, in a versioned format so
+  later releases can still read old projects.
 
-## What exists so far
+There are 73 unit tests in `tests/`, written before the code they test. One of
+them synthesizes a hummed three-note melody and checks that the whole pipeline
+gives back the right notes on the right beats.
 
-- The architecture document above.
-- Phase 0 experiments in [`spikes/phase0-sidechain/`](spikes/phase0-sidechain/).
-  These are small throwaway VST3 plugins that test how a mic can reach an
-  instrument plugin. Testing in FL Studio 21 showed that FL gives instrument
-  plugins only silence on their audio inputs. The current experiment (Spike E)
-  has the plugin open the Windows microphone itself.
-- [`docs/PROGRESS.md`](docs/PROGRESS.md), which logs what's been built, what's
-  been tried, and what failed, with the evidence.
+## Not built yet
 
-None of the pitch tracking, key or chord correction, synth or LLM code exists
-yet. Those are Phases 1 to 4 of the roadmap in the architecture document.
+These are designed in [`humsynth-architecture.md`](humsynth-architecture.md)
+and come later in its roadmap:
 
-## Building the spikes
+- Key detection and scale correction, plus a chord mode that harmonizes each
+  note (Phase 2).
+- An embedded synth (Surge XT) so the plugin makes sound by itself (Phase 3).
+- Shaping that synth by describing the sound in plain words to a small local
+  LLM (Phase 4).
 
-Windows with Visual Studio 2022 (C++ workload) and CMake 3.22 or newer. JUCE
-8.0.15 is fetched during configuration. See the
-[spike README](spikes/phase0-sidechain/README.md) and the environment notes in
-`docs/PROGRESS.md`.
+## Repository layout
+
+- `src/capture/`: pitch tracker, note segmenter, tap tempo, quantizer, click
+  track, recorder and the analysis pipeline. Plain C++20 with no JUCE, so it's
+  fast to build and test.
+- `src/model/`, `src/export/`: the take data model and MIDI file export.
+- `src/plugin/`, `src/ui/`: the JUCE plugin, mic device handling and window.
+- `tests/`: Catch2 unit tests.
+- `spikes/phase0-sidechain/`: throwaway Phase 0 experiments that settled how
+  the mic reaches the plugin. They aren't part of the product build.
+- `docs/PROGRESS.md`: the build log, with each decision, what was tried, what
+  failed and the evidence.
+
+## Building
+
+Windows, Visual Studio 2022 with the C++ workload, and CMake 3.22 or newer.
+JUCE 8.0.15 and Catch2 are fetched during configuration.
+
+```
+cmake -S . -B build/main -G "Visual Studio 17 2022" -A x64
+cmake --build build/main --config Release
+ctest --test-dir build/main -C Release --timeout 60
+```
+
+The plugin ends up in `build/main/HumSynth_artefacts/Release/VST3/`. Only
+Windows and FL Studio 21 have been tested so far.
 
 ## License
 
