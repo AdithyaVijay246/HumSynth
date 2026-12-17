@@ -15,7 +15,8 @@ add_library(humsynth_core STATIC
     src/capture/YinPitchTracker.cpp
     src/capture/NoteSegmenter.cpp
     src/capture/TempoTapper.cpp
-    src/capture/RhythmQuantizer.cpp)
+    src/capture/RhythmQuantizer.cpp
+    src/model/TakeModel.cpp)
 target_include_directories(humsynth_core PUBLIC src)
 if(MSVC)
     target_compile_options(humsynth_core PRIVATE /W4 /permissive-)
@@ -38,7 +39,8 @@ if(HUMSYNTH_BUILD_TESTS)
         tests/capture/YinPitchTrackerTests.cpp
         tests/capture/NoteSegmenterTests.cpp
         tests/capture/TempoTapperTests.cpp
-        tests/capture/RhythmQuantizerTests.cpp)
+        tests/capture/RhythmQuantizerTests.cpp
+        tests/model/TakeModelTests.cpp)
     target_include_directories(humsynth_tests PRIVATE tests)
     target_link_libraries(humsynth_tests PRIVATE humsynth_core Catch2::Catch2WithMain)
 

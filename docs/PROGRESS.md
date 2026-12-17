@@ -8,8 +8,8 @@ and this file is stale.
 
 **Phase 1: capture core.** Plan approved 2026-12-17:
 `docs/superpowers/plans/2026-12-17-phase1-capture-core.md`. Steps done: scaffold, 1
-(YIN), 2 (`NoteSegmenter`), 3 (`TempoTapper`), 4 (`RhythmQuantizer`). Current step: 5,
-`TakeModel`. The `HumSynth` VST3 target is
+(YIN), 2 (`NoteSegmenter`), 3 (`TempoTapper`), 4 (`RhythmQuantizer`), 5 (`TakeModel`). Current step: 6,
+`MidiExporter` (first JUCE-linked code). The `HumSynth` VST3 target is
 deferred to step 9 so no plugin code exists before a test drives it.
 
 ## Phase 0 decision (2026-12-17)
@@ -68,7 +68,7 @@ little and avoids the clock issue there.
 | `TempoTapper` | 1 | Done: 9 tests green |
 | `ClickTrack` | 1 | Not started |
 | `RhythmQuantizer` | 1 | Done: 10 tests green |
-| `TakeModel` (immutable snapshots, versioned state) | 1 | Not started |
+| `TakeModel` (immutable snapshots, versioned state) | 1 | Done: value type + versioned binary format, 7 tests green; the atomic snapshot swap comes with the plugin (step 9) |
 | `TakeDisplayComponent` (read-only, drag-out MIDI export) | 1 | Not started |
 | Session persistence (`getStateInformation`/`setStateInformation`) | 1 | Not started |
 | `KeyEngine` (auto + manual, scale snapping) | 2 | Not started |
@@ -150,6 +150,13 @@ Number them here as they're made, each with its reasoning.
     slot are both kept: the later one moves to the next slot and the earlier
     one is shortened, so a melody never overlaps itself. Ticks are 960 per
     quarter note (`hs::ticksPerQuarter`). Velocity is a fixed 100 in Phase 1.
+
+11. **`TakeModel` format v1** is plain little-endian binary: "HSTK", uint32
+    version, bpm, divisions, strength, note count, then 32 bytes per note.
+    `deserialize` rejects wrong magic, unknown versions, truncation, trailing
+    bytes, and a note count that doesn't match the data (checked before
+    allocating). Phase 2's key/scale fields will be version 2, with a v1
+    migration in `deserialize`.
 
 ## Open items
 
