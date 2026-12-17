@@ -6,23 +6,13 @@ and this file is stale.
 
 ## Next action
 
-**Phase 0: mic-routing spike** (architecture doc §8, §9.4). The plan is
-approved: `docs/superpowers/plans/2026-12-09-phase0-mic-routing-spike.md`.
-**Resume here (paused 2026-12-09):** FL Studio 21 testing showed an
-*instrument* can't get mic audio in FL. The Channel Rack offers no input,
-and Patcher activates the input but sends silence (session log has the
-evidence). Waiting on two user answers before any more code:
-1. Pick a mic-input design: **(b)** HumSynth as an *effect* on the mic
-   track (one plugin; recommended, but overrides the architecture's
-   "Instrument" choice in §3.1/§9.4), **(c)** two plugins (a small "HumSynth
-   Mic" effect sending MIDI over an FL port to the HumSynth instrument, the
-   OVox pattern), or **Tier 2** (standalone capture app).
-2. Is the user's FL Studio the free trial? If so, check C7 (save/reopen)
-   can't be tested.
-If (b) or (c): turn the spike into an effect and test, live in FL, both
-that mic audio arrives (this doubles as the pending control run) and that
-MIDI from the effect reaches an FL instrument through a MIDI port. Then
-update the architecture doc for the chosen design (ask the user first).
+**Phase 0, option (d): host-test Spike E in FL Studio 21.** Spike E is built,
+installed (hash-checked) and pushed. The user runs M1 to M7 from
+`docs/phase0-host-test-protocol.md` and sends the readouts. Then: fill in the
+results table, apply the viability bar, and write the decision note comparing
+(b), (c), Tier 2 and (d) here. Ask before touching architecture §3.1/§9.4.
+Earlier context (FL gives instruments only silence on their inputs) is in the
+2026-12-09 session log.
 
 ## Component status
 
@@ -173,6 +163,12 @@ Record these the moment they come up.
   checked against Windows `%TEMP%`) was deleted before the run and wasn't
   created. MicCapture logs every Refresh, Start and Stop there, so the
   user's first Refresh click in FL is the positive check that the log works.
+- Positive log check done: `HumSynthSpikeE.log` exists from the user's FL
+  session (21:06 to 21:08). It shows one REFRESH, then two START/STOP pairs on
+  "Windows Audio" / "Microphone Array (Realtek(R) Audio)", both
+  `START OK rate=48000 buffer=480 inputs=2`, each followed by STOP. So the
+  device opens inside FL and closes on Stop. This alone doesn't settle M1:
+  meter behaviour, FL's driver and FL's own playback are still unreported.
 - Installed Spike E with the elevated robocopy (user approved). Hash matches
   the build.
 - Added `README.md` and the GPL-3.0 `LICENSE`, then pushed `main` to
