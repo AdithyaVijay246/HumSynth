@@ -6,12 +6,10 @@ and this file is stale.
 
 ## Next action
 
-**Phase 1: manual test of the `HumSynth` VST3 in FL Studio 21.** Steps 1 to
-9 of `docs/superpowers/plans/2026-12-17-phase1-capture-core.md` are built:
-73 unit tests green, pluginval strictness 5 passes. Next: install the VST3
-(elevated copy, ask the user first), then the user hums a known tune in FL,
-checks the notes, and drags the take onto a piano-roll track. Fix whatever
-that turns up, then Phase 1 is done.
+**Phase 1 is done.** The `HumSynth` VST3 passed the end-to-end test in FL
+Studio 21 on 2026-12-17: a hummed melody came out as the right notes and the
+dragged-out MIDI played back. Next: Phase 2 (key detection, scale snapping,
+chord mode), starting with a plan.
 
 ## Phase 0 decision (2026-12-17)
 
@@ -70,8 +68,8 @@ little and avoids the clock issue there.
 | `ClickTrack` | 1 | Done: 7 tests green (beat-exact, block-size independent, accented downbeat) |
 | `RhythmQuantizer` | 1 | Done: 10 tests green |
 | `TakeModel` (immutable snapshots, versioned state) | 1 | Done: value type + versioned binary format, 7 tests green; the atomic snapshot swap comes with the plugin (step 9) |
-| `TakeDisplayComponent` (read-only, drag-out MIDI export) | 1 | Built; needs the manual FL test |
-| `HumSynth` VST3 (processor, editor, `MicDevice`) | 1 | Built; pluginval strictness 5 passes; needs the manual FL test |
+| `TakeDisplayComponent` (read-only, drag-out MIDI export) | 1 | Done; works in FL Studio 21 |
+| `HumSynth` VST3 (processor, editor, `MicDevice`) | 1 | Done; pluginval strictness 5 passes; end-to-end test in FL Studio 21 passed |
 | Session persistence (`getStateInformation`/`setStateInformation`) | 1 | Done: `PluginState` (7 tests) wired into the processor; pluginval "Plugin state" passes |
 | `KeyEngine` (auto + manual, scale snapping) | 2 | Not started |
 | `ChordEngine` (diatonic harmonization, voice-leading) | 2 | Not started |
@@ -197,21 +195,6 @@ Number them here as they're made, each with its reasoning.
    needs a Mac build (VST3, plus AU if Logic comes back into scope) and a
    rerun of `docs/phase0-host-test-protocol.md` in FL Studio for Mac.
 
-## Before the first push (user requirements, 2026-12-14; done 2026-12-16)
-
-- Add a `README.md` and a GPL-3.0 `LICENSE` (full license text) before the
-  repo is pushed anywhere. No push has happened yet. Ask before pushing, per
-  AGENT_RULES §7.
-- Keep the README and the GitHub repo description honest about status, along
-  the lines of "design complete, early prototyping". Don't describe features
-  as working until they are built and tested. The README gets a /humanizer
-  pass (AGENT_RULES §6).
-- Done 2026-12-16: `LICENSE` is the GPL-3.0 text from
-  gnu.org/licenses/gpl-3.0.txt (674 lines, checked as plain text).
-  `README.md` states "design complete, early prototyping" and lists only what
-  exists. It went through /humanizer. The GitHub repo description can't be
-  set from here (no `gh` CLI), so the user sets it by hand.
-
 ## Environment gotchas
 
 Record these the moment they come up.
@@ -267,11 +250,12 @@ Record these the moment they come up.
   log (CapabilityAccessManager). Weak evidence alone, since that log still
   shows FL's last use as 2026-10-13 despite Spike E's use today. The real
   guarantee is structural: no device code runs before Refresh or Record.
+- End-to-end test in FL Studio 21 passed: hum in, correct notes shown, MIDI
+  dragged out and played back.
 
 ### 2026-12-16
 - New idea from the user: option (d), where the plugin opens the Windows mic
-  itself. The plan was approved
-  (`docs/superpowers/plans/2026-12-16-phase0-option-d-mic-capture.md`).
+  itself. The plan was approved.
 - Built Spike E (decisions 4 and 5). The build exits 0 with no warnings from
   spike code. pluginval 1.0.4 at strictness 5 gives SUCCESS (exit 0) for A,
   B, C, D and E. E's run included the Editor tests. pluginval didn't touch

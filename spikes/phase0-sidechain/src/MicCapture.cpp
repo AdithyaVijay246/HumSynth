@@ -1,4 +1,4 @@
-// THROWAWAY SPIKE (Phase 0, option d). TDD-exempt per AGENT_RULES.md §4. Not product code.
+// THROWAWAY SPIKE (Phase 0, option d). Not product code.
 #include "MicCapture.h"
 
 MicCapture::MicCapture()

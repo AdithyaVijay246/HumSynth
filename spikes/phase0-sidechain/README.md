@@ -1,6 +1,6 @@
 # Phase 0 sidechain spike (throwaway)
 
-This is a throwaway spike, exempt from TDD under `AGENT_RULES.md` §4. It is not
+This is a throwaway spike, so it has no unit tests. It is not
 product code, and nothing here carries into Phase 1. It answers a single
 question from architecture doc §9.4: can a host route a mic or another track
 into a sidechain input on a VST3 instrument? Results and the decision are in

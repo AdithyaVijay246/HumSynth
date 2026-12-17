@@ -1,4 +1,4 @@
-// THROWAWAY SPIKE (Phase 0). TDD-exempt per AGENT_RULES.md §4. Not product code.
+// THROWAWAY SPIKE (Phase 0). Not product code.
 #pragma once
 
 #include "SpikeProcessor.h"

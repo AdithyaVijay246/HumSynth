@@ -1,4 +1,4 @@
-# THROWAWAY SPIKE (Phase 0, architecture doc §8/§9.4). TDD-exempt per AGENT_RULES.md §4.
+# THROWAWAY SPIKE (Phase 0, architecture doc §8/§9.4).
 # Not part of the product build. Answers one question: can a host route a mic/track
 # into a sidechain input bus on a VST3 instrument?
 cmake_minimum_required(VERSION 3.22)
