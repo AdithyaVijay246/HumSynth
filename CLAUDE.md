@@ -54,15 +54,15 @@ Do not write these two specs now, and do not write them speculatively ahead of P
 
 ## Build & testing
 
-CMake-based build (matches Surge XT's own toolchain), JUCE 8, C++20. Standard flow once the project is scaffolded:
+CMake-based build (matches Surge XT's own toolchain), JUCE 8, C++20. On this Windows machine (see the gotchas in `docs/PROGRESS.md`):
 
 ```
-cmake -B build -S .
-cmake --build build
-ctest --test-dir build
+cmake -S . -B build/main -G "Visual Studio 17 2022" -A x64 -DCMAKE_GENERATOR_INSTANCE="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools"
+cmake --build build/main --config Debug --parallel
+ctest --test-dir build/main -C Debug
 ```
 
-Update this section with real target names once the CMake project exists — note the environment gotcha in `docs/PROGRESS.md` when you do (per `AGENT_RULES.md` §9). Unit tests (Catch2 or JUCE's `UnitTest`) should cover: the pitch tracker against synthetic signals, key/chord engines against known melodies with known answers, state-persistence round-tripping, and the LLM patch-diff parser against mocked responses (§7) — all runnable in CI without audio hardware or a DAW. This is also what the mandatory TDD loop in `AGENT_RULES.md` §4 runs against.
+Targets: `humsynth_core` (plain C++ static library, no JUCE: pitch tracking, segmentation, tempo, quantizing, take model) and `humsynth_tests` (Catch2 v3, registered with ctest via `catch_discover_tests`). The `HumSynth` VST3 target is added when the plugin shell is built (Phase 1 step 9). Unit tests (Catch2 or JUCE's `UnitTest`) should cover: the pitch tracker against synthetic signals, key/chord engines against known melodies with known answers, state-persistence round-tripping, and the LLM patch-diff parser against mocked responses (§7) — all runnable in CI without audio hardware or a DAW. This is also what the mandatory TDD loop in `AGENT_RULES.md` §4 runs against.
 
 ## Licensing
 

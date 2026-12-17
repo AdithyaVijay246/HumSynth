@@ -7,9 +7,9 @@ and this file is stale.
 ## Next action
 
 **Phase 1: capture core.** Plan approved 2026-12-17:
-`docs/superpowers/plans/2026-12-17-phase1-capture-core.md`. Current step:
-project scaffold (root CMake, `humsynth_core`, `HumSynth` VST3, Catch2
-`humsynth_tests` under ctest). Then the TDD build order in the plan.
+`docs/superpowers/plans/2026-12-17-phase1-capture-core.md`. Steps done: scaffold, 1
+(YIN). Current step: 2, `NoteSegmenter`. The `HumSynth` VST3 target is
+deferred to step 9 so no plugin code exists before a test drives it.
 
 ## Phase 0 decision (2026-12-17)
 
@@ -59,8 +59,8 @@ little and avoids the clock issue there.
 |---|---|---|
 | Mic-routing spikes A to E | 0 | Done; Spike E (plugin-owned mic) passed M1, M2, M6, M7 |
 | Mic-input decision | 0 | Done: plugin-owned capture (architecture v0.4, §9.4) |
-| CMake project scaffold + test target | 1 | Not started |
-| `PitchTracker` (YIN/pYIN) | 1 | Not started |
+| CMake project scaffold + test target | 1 | Done: `humsynth_core` + Catch2 `humsynth_tests` under ctest |
+| `PitchTracker` (YIN/pYIN) | 1 | Done: `YinPitchTracker`, 6 tests green |
 | `MidiExporter` | 1 | Not started |
 | `CaptureSession` (plugin-owned mic, take buffer) | 1 | Not started |
 | `NoteSegmenter` | 1 | Not started |
@@ -133,6 +133,15 @@ Number them here as they're made, each with its reasoning.
    updated to match.
 7. **Phase 1 test framework is Catch2 v3 via FetchContent** (user approved).
    BSL-1.0, GPL-compatible, integrates with ctest.
+
+8. **`humsynth_core` is plain C++ with no JUCE.** JUCE's CMake docs say
+   module libraries must be linked `PRIVATE` or their sources get compiled
+   into a target more than once. Keeping the algorithms JUCE-free avoids that,
+   builds fast and stops them touching devices or GUI. JUCE-dependent code
+   (MIDI export, capture, plugin) gets its own targets from step 6 on.
+9. **YIN window = longest lag** (`ceil(sr / minF0)`, 686 samples at 48 kHz
+   with minF0 70 Hz), so each frame sees one full period of the lowest note.
+   Unvoiced frames report f0 = 0. Frames under -46 dBFS RMS skip analysis.
 
 ## Open items
 
