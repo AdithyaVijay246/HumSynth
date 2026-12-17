@@ -6,12 +6,12 @@ and this file is stale.
 
 ## Next action
 
-**Phase 1: capture core.** Plan approved 2026-12-17:
-`docs/superpowers/plans/2026-12-17-phase1-capture-core.md`. Steps done: scaffold, 1
-(YIN), 2 (`NoteSegmenter`), 3 (`TempoTapper`), 4 (`RhythmQuantizer`), 5 (`TakeModel`), 6 (`MidiExporter`), 7 (`TakeRecorder`, `analyseTake`), 8
-(`ClickTrack`). Current step: 9, the `HumSynth` plugin target and state
-round trip. The `HumSynth` VST3 target is
-deferred to step 9 so no plugin code exists before a test drives it.
+**Phase 1: manual test of the `HumSynth` VST3 in FL Studio 21.** Steps 1 to
+9 of `docs/superpowers/plans/2026-12-17-phase1-capture-core.md` are built:
+73 unit tests green, pluginval strictness 5 passes. Next: install the VST3
+(elevated copy, ask the user first), then the user hums a known tune in FL,
+checks the notes, and drags the take onto a piano-roll track. Fix whatever
+that turns up, then Phase 1 is done.
 
 ## Phase 0 decision (2026-12-17)
 
@@ -70,8 +70,9 @@ little and avoids the clock issue there.
 | `ClickTrack` | 1 | Done: 7 tests green (beat-exact, block-size independent, accented downbeat) |
 | `RhythmQuantizer` | 1 | Done: 10 tests green |
 | `TakeModel` (immutable snapshots, versioned state) | 1 | Done: value type + versioned binary format, 7 tests green; the atomic snapshot swap comes with the plugin (step 9) |
-| `TakeDisplayComponent` (read-only, drag-out MIDI export) | 1 | Not started |
-| Session persistence (`getStateInformation`/`setStateInformation`) | 1 | `PluginState` done: versioned ValueTree, 7 tests green. Processor wiring next |
+| `TakeDisplayComponent` (read-only, drag-out MIDI export) | 1 | Built; needs the manual FL test |
+| `HumSynth` VST3 (processor, editor, `MicDevice`) | 1 | Built; pluginval strictness 5 passes; needs the manual FL test |
+| Session persistence (`getStateInformation`/`setStateInformation`) | 1 | Done: `PluginState` (7 tests) wired into the processor; pluginval "Plugin state" passes |
 | `KeyEngine` (auto + manual, scale snapping) | 2 | Not started |
 | `ChordEngine` (diatonic harmonization, voice-leading) | 2 | Not started |
 | `docs/synth-patch-schema.md` | 3 | Not started |
@@ -170,6 +171,18 @@ Number them here as they're made, each with its reasoning.
     the hum lags the click slightly; Phase 1 ignores this, and quantizing
     absorbs small offsets. Revisit if real takes land consistently late.
 
+14. **Plugin shell choices (Phase 1).** The mic is open only while
+    recording: Record opens it, Stop closes it, and closing the editor stops
+    recording so the mic is never on without its red indicator showing.
+    Device lists appear only after Refresh; the last choice is saved in the
+    project. The take lives on the message thread and is replaced wholesale
+    when analysis finishes (`std::async`, polled by the editor timer); the
+    atomic snapshot swap from §3.5 is needed once the audio thread plays the
+    take (Phase 3). Tempo, grid and strength apply to the next take, not the
+    current one. The processor, editor and `MicDevice` are thin glue over
+    unit-tested parts; they can't run without a host or a mic, so pluginval
+    and the manual FL test cover them.
+
 ## Open items
 
 1. **Design doc conflict, LLM hosting.** Architecture §1 lists "On-device LLM"
@@ -242,6 +255,18 @@ Record these the moment they come up.
    happens, stop `humsynth_tests.exe` by its PID.
 
 ## Session log
+
+### 2026-12-17
+
+- Phase 0 closed: Spike E passed M1, M2, M6, M7; option (d) chosen;
+  architecture v0.4 records it (user approved).
+- Phase 1 plan approved; steps 1 to 9 built test-first (73 tests green).
+- pluginval strictness 5 on `HumSynth.vst3` (Release): SUCCESS, exit 0,
+  including Editor, Plugin state and Audio processing.
+- pluginval and the mic: no pluginval entry in the Windows microphone usage
+  log (CapabilityAccessManager). Weak evidence alone, since that log still
+  shows FL's last use as 2026-10-13 despite Spike E's use today. The real
+  guarantee is structural: no device code runs before Refresh or Record.
 
 ### 2026-12-16
 - New idea from the user: option (d), where the plugin opens the Windows mic

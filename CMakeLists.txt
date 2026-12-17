@@ -41,6 +41,41 @@ else()
 endif()
 
 # ---------------------------------------------------------------------------
+# The HumSynth instrument plugin (VST3)
+# ---------------------------------------------------------------------------
+juce_add_plugin(HumSynth
+    COMPANY_NAME "HumSynth"
+    PRODUCT_NAME "HumSynth"
+    IS_SYNTH TRUE
+    NEEDS_MIDI_INPUT TRUE
+    NEEDS_MIDI_OUTPUT FALSE
+    COPY_PLUGIN_AFTER_BUILD FALSE
+    PLUGIN_MANUFACTURER_CODE Hums
+    PLUGIN_CODE Hsyn
+    MICROPHONE_PERMISSION_ENABLED TRUE
+    MICROPHONE_PERMISSION_TEXT "HumSynth listens to your humming while you press Record."
+    FORMATS VST3)
+
+target_sources(HumSynth PRIVATE
+    ${HUMSYNTH_JUCE_SOURCES}
+    src/plugin/HumSynthProcessor.cpp
+    src/plugin/MicDevice.cpp
+    src/ui/HumSynthEditor.cpp
+    src/ui/TakeDisplayComponent.cpp)
+target_compile_definitions(HumSynth PUBLIC
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0)
+target_link_libraries(HumSynth
+    PRIVATE
+        humsynth_core
+        juce::juce_audio_utils
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_lto_flags
+        juce::juce_recommended_warning_flags)
+
+# ---------------------------------------------------------------------------
 # Tests (Catch2 v3, run through ctest)
 # ---------------------------------------------------------------------------
 option(HUMSYNTH_BUILD_TESTS "Build the HumSynth unit tests" ON)
