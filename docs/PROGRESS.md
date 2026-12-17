@@ -6,13 +6,51 @@ and this file is stale.
 
 ## Next action
 
-**Phase 0, option (d): host-test Spike E in FL Studio 21.** Spike E is built,
-installed (hash-checked) and pushed. The user runs M1 to M7 from
-`docs/phase0-host-test-protocol.md` and sends the readouts. Then: fill in the
-results table, apply the viability bar, and write the decision note comparing
-(b), (c), Tier 2 and (d) here. Ask before touching architecture §3.1/§9.4.
-Earlier context (FL gives instruments only silence on their inputs) is in the
-2026-12-09 session log.
+**Phase 0 is answered: option (d) works in FL Studio 21 on Windows** (see
+"Phase 0 decision" below). Waiting on the user to approve updating
+architecture §3.1 and §9.4 to record (d) as the mic-input design. Don't edit
+those sections, and don't start Phase 1, until they say yes.
+
+## Phase 0 decision (2026-12-17)
+
+**Result.** Spike E passed M1, M2, M6 and M7, which meets the viability bar.
+The plugin opened the laptop mic through "Windows Audio" (WASAPI shared) at
+48 kHz with a 480-sample buffer. The meter followed the user's hum while FL
+kept playing, both on FL Studio ASIO and on a non-ASIO device. Two instances
+read the same mic at once. Every Start in the log has a matching Stop. Quitting
+FL released the mic, and reopening the project didn't reopen it. M3 (USB-C
+IEMs), M4 (long hum) and M5 (Windows mic access off) weren't run. They don't
+change the decision, but M5 should be checked before release so the error
+message is sensible.
+
+During M6 the taskbar mic icon stayed on after both instances stopped. It
+stayed on after both were deleted too, so FL itself held the mic, not Spike E.
+The user chose to leave this for later.
+
+**The four options, with what we now know:**
+
+- **(d) The plugin opens the OS mic itself.** Works in FL 21 on Windows, and
+  HumSynth stays an instrument as the architecture says. The costs: the mic
+  runs on its own clock, separate from the host's, so captured audio isn't
+  sample-aligned with the timeline. That's fine for hum, then review, then
+  drag MIDI out, but it would need resampling or drift handling for anything
+  synced to playback. Plugins rarely open the mic themselves, so the UI has to
+  make it obvious when the mic is on. macOS is untested; it would go through
+  CoreAudio and the host app's microphone permission, neither verified yet.
+- **(b) HumSynth as an effect on the mic track.** Host-clocked and standard,
+  but it changes the architecture's "instrument" choice (§3.1/§9.4) and puts
+  the embedded synth in an effect slot.
+- **(c) Two plugins, MIDI over an FL port** (the OVox pattern). Works in FL
+  per Waves' own guide, but the user has to wire up two plugins and a MIDI
+  port, which is a lot to ask of the target user.
+- **Tier 2, a companion capture app.** The most work, and a second program
+  to install and run.
+
+**Recommendation: (d).** It's the only option tested end to end in FL, it
+keeps the one-instrument design, and its clock limit doesn't matter for the
+offline hum-then-review flow. Keep the host sidechain path in the design as a
+second input for hosts that do pass audio to instruments, since it costs
+little and avoids the clock issue there.
 
 ## Component status
 

@@ -235,7 +235,7 @@ stays at 0. Record the peak you saw and the final `Blocks` and `Xruns`.
 | M3 | | | | | | | | | |
 | M4 | | | | | | | | | |
 | M5 | | | | | | | | | |
-| M6 | FL Studio ASIO (assumed from M1 setup) | Windows Audio / same mic, two instances | | | | | **unclear, see notes** | Pending | Both meters moved at once. Window closed and reopened ~10 times, showing "stopped" each time. Step 3 (icon gone after stopping both / any crash) answered "no", which is ambiguous; asked the user to clarify. |
+| M6 | FL Studio ASIO (assumed from M1 setup) | Windows Audio / same mic, two instances | | 5 START / 5 STOP in the log, every START matched | | | Stayed on after both stopped; still on after both instances were deleted, and Windows names FL | **Pass** (2026-12-17) | Both meters moved at once. Window closed and reopened ~10 times, "stopped" each time, no crash. The icon staying on with no Spike E loaded means FL itself held the mic (likely its own audio device after the M2 switch, not confirmed). Not a plugin leak. |
 | M7 | | Windows Audio / same mic | | | | | Off after quitting FL; stayed off after reopen until Start | **Pass** (2026-12-17) | Project reopened cleanly with Spike E showing "stopped". |
 
 ### Pass bar for option (d) (agreed 2026-12-16)
