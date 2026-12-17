@@ -8,8 +8,8 @@ and this file is stale.
 
 **Phase 1: capture core.** Plan approved 2026-12-17:
 `docs/superpowers/plans/2026-12-17-phase1-capture-core.md`. Steps done: scaffold, 1
-(YIN), 2 (`NoteSegmenter`), 3 (`TempoTapper`), 4 (`RhythmQuantizer`), 5 (`TakeModel`), 6 (`MidiExporter`). Current step: 7,
-`CaptureSession`. The `HumSynth` VST3 target is
+(YIN), 2 (`NoteSegmenter`), 3 (`TempoTapper`), 4 (`RhythmQuantizer`), 5 (`TakeModel`), 6 (`MidiExporter`), 7 (`TakeRecorder`, `analyseTake`). Current
+step: 8, `ClickTrack`. The `HumSynth` VST3 target is
 deferred to step 9 so no plugin code exists before a test drives it.
 
 ## Phase 0 decision (2026-12-17)
@@ -63,7 +63,7 @@ little and avoids the clock issue there.
 | CMake project scaffold + test target | 1 | Done: `humsynth_core` + Catch2 `humsynth_tests` under ctest |
 | `PitchTracker` (YIN/pYIN) | 1 | Done: `YinPitchTracker`, 6 tests green |
 | `MidiExporter` | 1 | Done: SMF type 1, 960 PPQ, tempo + 4/4; 5 tests green (read back with `juce::MidiFile`) |
-| `CaptureSession` (plugin-owned mic, take buffer) | 1 | Not started |
+| `TakeRecorder` + `analyseTake` pipeline | 1 | Done: 12 tests green, incl. a synthesized C-D-E hum end to end. The device glue (from Spike E) comes with the plugin in step 9 |
 | `NoteSegmenter` | 1 | Done: 10 tests green |
 | `TempoTapper` | 1 | Done: 9 tests green |
 | `ClickTrack` | 1 | Not started |
@@ -228,6 +228,11 @@ Record these the moment they come up.
    "modified" date in Explorer. It doesn't change when the binary inside
    (`Contents\x86_64-win\X.vst3`) is replaced, which made a stale install
    look current.
+7. **A Debug test that indexes past a vector's end hangs ctest.** MSVC's
+   Debug CRT pops up a modal assertion dialog and waits for a click, so the
+   test never exits. Always `REQUIRE` the size before indexing, and run
+   `ctest ... --timeout 60` so a hang fails instead of blocking. If it
+   happens, stop `humsynth_tests.exe` by its PID.
 
 ## Session log
 
