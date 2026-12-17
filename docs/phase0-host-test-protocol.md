@@ -231,12 +231,12 @@ stays at 0. Record the peak you saw and the final `Blocks` and `Xruns`.
 | Case | FL audio device | Spike E type / device | Rate / buffer / ch | Blocks / xruns / overflow | Mic peak while humming | Error text | Mic icon | Result | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | M1 | FL Studio ASIO | Windows Audio / Microphone Array (Realtek(R) Audio) | 48000 / 480 / 2 | 319 / 1 / 0 (screenshot ~3 s after Start) | -28.3 dBFS | (none) | not reported | **Pass** (2026-12-17) | User: bar followed the hum and dropped when they stopped; FL loop kept playing without crackles. The xrun was likely at startup, not confirmed. |
-| M2 | | | | | | | | | |
+| M2 | non-ASIO (speakers; exact device not reported) | Windows Audio / Microphone Array (Realtek(R) Audio) | not reported | not reported | not reported | not reported | not reported | **Pass** (2026-12-17) | User: bar followed the hum and FL kept playing normally. |
 | M3 | | | | | | | | | |
 | M4 | | | | | | | | | |
 | M5 | | | | | | | | | |
-| M6 | | | | | | | | | |
-| M7 | | | | | | | | | |
+| M6 | FL Studio ASIO (assumed from M1 setup) | Windows Audio / same mic, two instances | | | | | **unclear, see notes** | Pending | Both meters moved at once. Window closed and reopened ~10 times, showing "stopped" each time. Step 3 (icon gone after stopping both / any crash) answered "no", which is ambiguous; asked the user to clarify. |
+| M7 | | Windows Audio / same mic | | | | | Off after quitting FL; stayed off after reopen until Start | **Pass** (2026-12-17) | Project reopened cleanly with Spike E showing "stopped". |
 
 ### Pass bar for option (d) (agreed 2026-12-16)
 
